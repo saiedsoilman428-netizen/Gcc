@@ -665,6 +665,21 @@ input,select,textarea,.i{max-width:100%}
 #mBox .fg:hover circle{transform:scale(1.05)}#mBox .fg.on circle{fill:var(--c);fill-opacity:.28;stroke-width:6;transform:scale(1.08)}#mBox .fg:focus-visible circle{stroke:var(--g-tx,#111);stroke-width:5}
 #mBox .fbx{padding:.85rem 1rem;border:1px solid var(--g-bd);border-inline-start:6px solid var(--c);border-radius:14px;background:var(--g-fl);color:var(--g-tx)}#mBox .fbx h4{font-weight:800;font-size:1.1rem;margin-bottom:.3rem;color:var(--g-tx)}#mBox .fbx p{line-height:1.9;color:var(--g-tx)}#mBox .fbx b{color:var(--g-tx)}
 </style>
+<style id="lwx">
+#mBox .lwt{display:flex;flex-wrap:wrap;gap:.4rem}#mBox .lwt button{flex:1 1 9rem;min-height:2.4rem;padding:.35rem .6rem;border-radius:10px;border:1px solid rgb(var(--g-ac));background:transparent;color:var(--g-tx);font-weight:700;font-size:.85rem;line-height:1.35;transition:transform .2s,background-color .2s}
+#mBox .lwt button[aria-pressed=true]{background:rgb(var(--g-ac));color:#fff;border-color:rgb(var(--g-ac))}
+#mBox .lwm{display:none;gap:.5rem}#mBox .lwc[data-mode=a] .lwm[data-m=a],#mBox .lwc[data-mode=b] .lwm[data-m=b],#mBox .lwc[data-mode=c] .lwm[data-m=c]{display:grid}
+#mBox .lws3{margin:.5rem 0 .2rem;font-weight:800;color:var(--g-tx);border-inline-start:4px solid rgb(var(--g-ac));padding-inline-start:.5rem}
+#mBox .lwc select.i,#mBox .lwc input.i{width:100%}
+@media (max-width:420px){#mBox .lwr{flex-direction:column;align-items:flex-start;gap:.1rem}#mBox .lwr b{white-space:normal}}
+</style>
+<style id="injx">
+#mBox .inj{display:grid;gap:.4rem;max-height:22rem;overflow:auto;padding:.2rem}
+#mBox .inj-g{border:1px solid var(--g-bd);border-radius:10px;background:var(--g-sf)}#mBox .inj-g summary{padding:.55rem .7rem;font-weight:800;cursor:pointer;color:var(--g-tx);min-height:2.4rem}
+#mBox .inj-i{display:flex;align-items:center;gap:.5rem;padding:.2rem .7rem;border-top:1px solid var(--g-bd);min-height:2.5rem}#mBox .inj-i label{display:flex;align-items:center;gap:.55rem;flex:1;cursor:pointer;color:var(--g-tx);line-height:1.5}
+#mBox .inj-i input[type=checkbox],#mBox .lwc #c5f{width:1.2rem;height:1.2rem;flex:none;accent-color:rgb(var(--g-ac))}#mBox .inj-i b{direction:ltr;color:var(--g-tx);white-space:nowrap}#mBox .inj-n{width:4rem!important;padding:.25rem .4rem}
+#mBox .inj-i[hidden],#mBox .inj-g[hidden]{display:none!important}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-800">
 <div id="intro" style="display:none;position:fixed;inset:0;z-index:120;background:#000;align-items:center;justify-content:center">
@@ -1505,10 +1520,16 @@ const LAWS = [
   { id: "lw3", t: "معادلة حساب الأجر التأميني وحصة الاشتراك", calc: 3, s: [
     ["الحدود السارية (2026)", "الحد الأدنى **2,700 جنيه** والحد الأقصى **16,700 جنيه** شهرياً (ترتفع في يناير 2027 إلى 3,200 و19,300 جنيه)، ويُثبّت أجر الاشتراك بالقطاع الخاص على أجر شهر يناير."],
     ["المعادلة", "", ["أجر الاشتراك المعتمد = min(max(الأجر الخاضع بعد البدلات المستبعدة [بحد أقصى 30%] , 2,700) , 16,700)", "إجمالي الاشتراك الشهري = أجر الاشتراك المعتمد × (11% حصة العامل + 18.75% حصة صاحب العمل بالقطاع الخاص)"]],
-    ["ملاحظات", "البدلات المستبعدة تُحتسب بحد أقصى **30%** من الأجر الإجمالي، وما زاد عنها يدخل في الأجر الخاضع. أجر الاشتراك بالقطاع الخاص يُثبّت على أجر شهر **يناير**."]] },
+    ["ملاحظات", "البدلات المستبعدة تُحتسب بحد أقصى **30%** من الأجر الإجمالي، وما زاد عنها يدخل في الأجر الخاضع. أجر الاشتراك بالقطاع الخاص يُثبّت على أجر شهر **يناير**."],
+    ["ضبط الحوافز في الحاسبة (نموذج حسابي)", "نسبة سقف الحوافز في الحاسبة (الافتراضي 25%) معامل يحدده المستخدم للمحاكاة وليست نصاً قانونياً. الحد الأقصى للحوافز = النسبة × المرتب الكلي، وما زاد عنه يُضاف إلى الأجر المرجعي، ثم يُقيَّد الأجر بالحدين الأدنى والأقصى."]] },
   { id: "lw4", t: "معادلة حساب المعاش المبكر وضوابطه", calc: 4, s: [
-    ["المعادلة", "", ["المعاش الشهري = min(max((أجر التسوية × مدة الاشتراك بالسنوات) ÷ معامل السن [الجدول 5] , 50% من أجر التسوية , 65% من الحد الأدنى للأجر التأميني [1,755 ج]) , 80% من أجر التسوية)"]],
-    ["الشروط والحدود", "مدة اشتراك فعلية لا تقل عن **300 شهر (25 سنة)**، انتهاء الخدمة وعدم الخضوع لتأمين الشيخوخة والعجز والوفاة وقت الطلب (نموذج 20)، ألا يقل المعاش عن 50% من أجر التسوية ولا عن 65% من الحد الأدنى للأجر التأميني (1,755 جنيه في 2026)، وألا يتجاوز 80% من أجر التسوية. معامل السن يؤخذ من الجدول 5 الملحق بالقانون."]] }];
+    ["المعادلة", "", ["المعاش الشهري = min(max((أجر التسوية × مدة الاشتراك بالسنوات) ÷ معامل السن [الجدول 5] , 50% من أجر التسوية , 65% من الحد الأدنى للأجر التأميني [1,755 ج في 2026 / 2,080 ج من يناير 2027]) , 80% من أجر التسوية)"]],
+    ["الشروط والحدود", "مدة اشتراك فعلية لا تقل عن **300 شهر (25 سنة)**، انتهاء الخدمة وعدم الخضوع لتأمين الشيخوخة والعجز والوفاة وقت الطلب (نموذج 20)، ألا يقل المعاش عن 50% من أجر التسوية ولا عن 65% من الحد الأدنى للأجر التأميني (1,755 جنيه في 2026)، وألا يتجاوز 80% من أجر التسوية. معامل السن يؤخذ من الجدول 5 الملحق بالقانون."]] },
+  { id: "lw5", t: "حساب مستحقات ونسبة العجز في إصابات العمل (قانون 148 لسنة 2019)", calc: 5, s: [
+    ["تنبيه: تحديد النسبة والتظلم", "نسبة العجز **تحددها رسمياً اللجنة الطبية المختصة** (التأمين الصحي / الجهة الطبية المعتمدة) وفق جدول العجز الملحق بالقانون، وللمصاب حق التظلم والتحكيم الطبي. لا تُخمَّن النسبة يدوياً، وكل الأرقام هنا **تقديري استرشادي**."],
+    ["جدول الإصابات في الحاسبة", "النسب المعروضة أمثلة شائعة للاسترشاد؛ تحقق من جدول العجز الرسمي الملحق بالقانون قبل الاعتماد. يمكن اختيار أكثر من إصابة، أو إدخال النسبة التي حددتها اللجنة الطبية يدوياً فتحلّ محل المحسوبة."],
+    ["معادلة الدمج", "", ["نسبة العجز = P1 + P2 × (1 − P1/100) + P3 × (1 − (ما سبق)/100) + … (ترتيب تنازلي، بحد أقصى 100%)", "أصابع اليد الواحدة مجتمعة لا تتجاوز نسبة فقد تلك اليد كلها"]],
+    ["التعويض / المعاش (تقديري استرشادي)", "", ["أقل من 35%: تعويض دفعة واحدة = أجر التسوية × 12 × 4 × (النسبة ÷ 100)", "من 35% إلى 99%: معاش شهري = أجر التسوية × (النسبة ÷ 100)", "100% أو عجز كامل / عدم القدرة على مزاولة المهنة الأصلية: معاش شهري = أجر التسوية × 80%"]]] }];
 const FE = [
   { id: "fe1", t: "أنواع طفايات الحريق واستخدام كل نوع (Classes A, B, C, D, K)", s: [
     ["طفاية البودرة الكيميائية الجافة (Dry Powder - ABC)", "متعددة الأغراض؛ تُستخدم لحرائق المواد الصلبة (خشب، ورق، كرتون - A)، السوائل القابلة للاشتعال (سولار، بنزين، زيوت، دهانات - B)، وحرائق الكهرباء والغازات (C). (ملاحظة: تترك بقايا بودرة قد تؤثر على اللوحات الإلكترونية الدقيقة)."],
@@ -1560,23 +1581,82 @@ const FA = [
 const lwB = x => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const lwSec = c => c.s.map(([h, p, f]) => { const w = /^(يُمنع|تنبيه)/.test(h); return `<div class="lws${w ? " warn" : ""}"><h4>${w ? "⚠ " : ""}${esc(h)}</h4>${Array.isArray(p) ? `<ul>${p.map(x => `<li>${lwB(x)}</li>`).join("")}</ul>` : p ? `<p>${lwB(p)}</p>` : ""}${(f || []).map(x => `<code class="fx">${esc(x)}</code>`).join("")}</div>`; }).join("");
 const lwIn = (id, l, ph = "") => `<label class="grid gap-1 text-sm">${l}<input id="${id}" type="number" inputmode="decimal" min="0" class="i" placeholder="${ph}"></label>`;
-const LWC = { 3: `${lwIn("c3w", "الأجر الإجمالي الشهري (جنيه)")}${lwIn("c3e", "البدلات المستبعدة (جنيه)")}`,
-  4: `${lwIn("c4w", "أجر التسوية (جنيه)")}<div class="grid gap-1 text-sm">مدة الاشتراك الفعلية<div class="flex gap-2"><input id="c4y" type="number" inputmode="decimal" min="0" class="i" aria-label="مدة الاشتراك"><select id="c4u" class="i !w-auto"><option value="y">سنوات</option><option value="m">شهور</option></select></div></div>${lwIn("c4f", "معامل السن (الجدول 5)", "من جدول القانون")}` };
-const lwCard = (c, o) => `<section class="lw" id="${c.id}" data-o="${o ? 1 : 0}"><h3><button type="button" class="lwh" data-act="lawTog" data-id="${c.id}" aria-expanded="${!!o}"><span>${esc(c.t)}</span><i aria-hidden="true">▼</i></button></h3><div class="lwb"><div><div class="lwi">${lwSec(c)}${c.calc ? `<div class="lwc"><b>🧮 حاسبة سريعة</b>${LWC[c.calc]}<div id="c${c.calc}o" class="lwo" aria-live="polite"><span class="xn">أدخل القيم لعرض النتيجة.</span></div></div>` : ""}</div></div></div></section>`;
+const INJ = [["الأطراف العلوية", [["ar1", "بتر الذراع الأيمن من الكتف", 80], ["ar2", "بتر الذراع الأيمن من المرفق", 75], ["ar3", "بتر اليد اليمنى من الرسغ", 65], ["al1", "بتر الذراع الأيسر من الكتف", 70], ["al2", "بتر الذراع الأيسر من المرفق", 65], ["al3", "بتر اليد اليسرى من الرسغ", 55]]],
+  ["أصابع اليد اليمنى", [["fr1", "الإبهام كامل — يمنى", 30], ["fr2", "سلامية طرفية إبهام — يمنى", 15], ["fr3", "السبابة كامل — يمنى", 15], ["fr4", "الوسطى كامل — يمنى", 10], ["fr5", "البنصر كامل — يمنى", 8], ["fr6", "الخنصر كامل — يمنى", 7]]],
+  ["أصابع اليد اليسرى", [["fl1", "الإبهام كامل — يسرى", 25], ["fl2", "سلامية طرفية إبهام — يسرى", 12], ["fl3", "السبابة كامل — يسرى", 12], ["fl4", "الوسطى كامل — يسرى", 8], ["fl5", "البنصر كامل — يسرى", 6], ["fl6", "الخنصر كامل — يسرى", 5]]],
+  ["الأطراف السفلية", [["ll1", "بتر الساق من أعلى الفخذ", 75], ["ll2", "بتر الساق من الركبة أو أسفلها", 65], ["ll3", "بتر القدم", 45], ["ll4", "فقد إبهام القدم", 10], ["ll5", "فقد أي إصبع قدم آخر (حدد العدد)", 3]]],
+  ["البصر والسمع", [["se1", "فقد إبصار العينين معاً", 100], ["se2", "فقد إبصار عين واحدة", 35], ["se3", "فقد السمع الكامل للأذنين", 55], ["se4", "فقد السمع لأذن واحدة", 20]]]];
+const INJP = Object.fromEntries(INJ.flatMap(([, a]) => a.map(x => [x[0], x[2]]))), INJL = Object.fromEntries(INJ.flatMap(([, a]) => a.map(x => [x[0], x[1]])));
+const LWC = { 3: `<div class="lwt" role="group" aria-label="طريقة الحساب"><button type="button" data-act="lawMode" data-id="a" aria-pressed="true">إدخال الأجر التأميني</button><button type="button" data-act="lawMode" data-id="b" aria-pressed="false">إدخال المرتب الكلي والحوافز</button><button type="button" data-act="lawMode" data-id="c" aria-pressed="false">من الأجر الإجمالي والبدلات</button></div>
+  <label class="grid gap-1 text-sm">سنة السريان (حدود الأجر التأميني)<select id="c3yr" class="i"><option value="2026">2026 — من 2,700 إلى 16,700 ج</option><option value="2027">من يناير 2027 — من 3,200 إلى 19,300 ج</option></select></label>
+  <div class="lwm" data-m="a">${lwIn("c3a", "الأجر التأميني (جنيه)")}</div>
+  <div class="lwm" data-m="b">${lwIn("c3t", "المرتب الكلي (جنيه)")}${lwIn("c3i", "الحوافز (جنيه)")}<label class="grid gap-1 text-sm">نسبة سقف الحوافز % — معامل للمحاكاة قابل للتعديل (وليس نصاً قانونياً)<input id="c3p" type="number" inputmode="decimal" min="0" max="100" value="25" class="i"></label></div>
+  <div class="lwm" data-m="c">${lwIn("c3w", "الأجر الإجمالي الشهري (جنيه)")}${lwIn("c3e", "البدلات المستبعدة (جنيه)")}</div>`,
+  5: `<label class="grid gap-1 text-sm">بحث في جدول الإصابات<input id="c5q" type="search" class="i" placeholder="مثال: إبهام، ساق، عين"></label>
+  <div class="inj">${INJ.map(([g, a], gi) => `<details class="inj-g"${gi === 0 ? " open" : ""}><summary>${g}</summary>${a.map(([id, t, p]) => `<div class="inj-i"><label><input type="checkbox" data-i="${id}"><span>${t}</span></label>${id === "ll5" ? '<input id="c5n" type="number" min="1" max="9" value="1" inputmode="numeric" class="i inj-n" aria-label="عدد الأصابع">' : ""}<b>${p}%</b></div>`).join("")}</details>`).join("")}</div>
+  <label class="grid gap-1 text-sm">نسبة العجز يدوياً 0–100% (نسبة اللجنة الطبية — تتجاوز المحسوبة)<input id="c5m" type="number" inputmode="decimal" min="0" max="100" class="i"></label>
+  <label class="flex items-start gap-2 text-sm"><input id="c5f" type="checkbox" class="mt-1"><span>عجز كامل / عدم القدرة على مزاولة المهنة الأصلية</span></label>${lwIn("c5w", "أجر التسوية (جنيه)")}`,
+  4: `${lwIn("c4w", "أجر التسوية (جنيه)")}<div class="grid gap-1 text-sm">مدة الاشتراك الفعلية<div class="flex gap-2"><input id="c4y" type="number" inputmode="decimal" min="0" class="i" aria-label="مدة الاشتراك"><select id="c4u" class="i !w-auto"><option value="y">سنوات</option><option value="m">شهور</option></select></div></div><label class="flex items-start gap-2 text-sm"><input id="c4s" type="checkbox" class="mt-1"><span>انتهت الخدمة وغير خاضع لتأمين الشيخوخة والعجز والوفاة وقت الطلب</span></label>${lwIn("c4f", "معامل السن (الجدول 5)", "من جدول القانون")}<label class="grid gap-1 text-sm">سنة السريان (الحد الأدنى للأجر التأميني)<select id="c4yr" class="i"><option value="2026">2026 — 2,700 ج</option><option value="2027">من يناير 2027 — 3,200 ج</option></select></label>` };
+const lwCard = (c, o) => `<section class="lw" id="${c.id}" data-o="${o ? 1 : 0}"><h3><button type="button" class="lwh" data-act="lawTog" data-id="${c.id}" aria-expanded="${!!o}"><span>${esc(c.t)}</span><i aria-hidden="true">▼</i></button></h3><div class="lwb"><div><div class="lwi">${lwSec(c)}${c.calc ? `<div class="lwc"${c.calc === 3 ? ' data-mode="a"' : ""}><b>🧮 ${{ 3: "حاسبة الأجر التأميني وحصة الشركة وضبط الحوافز", 4: "المعاش المبكر: فحص الشروط والمعادلة", 5: "معادلة الدمج وحساب التعويض / المعاش" }[c.calc] || "حاسبة سريعة"}</b>${LWC[c.calc]}<div id="c${c.calc}o" class="lwo" aria-live="polite"><span class="xn">أدخل القيم لعرض النتيجة.</span></div></div>` : ""}</div></div></div></section>`;
 const LAWS_PRINT = () => LAWS.map(c => `<section><h3 style="margin:12px 0 4px;font-weight:700">${esc(c.t)}</h3>${lwSec(c)}</section>`).join("");
 const LAWS_TXT = () => LAWS.map(c => `${c.t}\n${c.s.map(([h, p, f]) => `- ${h}: ${[p.replace(/\*\*/g, ""), ...(f || [])].filter(Boolean).join("\n  ")}`).join("\n")}`).join("\n\n");
 const LAWS_VIEW = () => `<div class="rf" dir="rtl"><nav class="rfn" aria-label="أدوات"><span class="hbar"><button type="button" data-act="xPrint" data-id="laws" class="b !py-0.5 text-xs">🖨 طباعة</button><button type="button" data-act="lawCopy" class="b !py-0.5 text-xs">📋 نسخ</button><button type="button" data-act="lawAll" class="b !py-0.5 text-xs">▼ فتح / طي الكل</button></span></nav>${LAWS.map(c => lwCard(c, false)).join("")}<p class="text-xs text-slate-500">للاسترشاد فقط — راجع النص الرسمي للقوانين وقرارات الجهات المختصة.</p></div>`;
 const lwr = (l, v, c = "") => `<div class="lwr ${c}"><span>${l}</span><b>${v}</b></div>`, lwk = (ok, t) => `<div class="lwk ${ok ? "xok" : "xbad"}">${ok ? "✔" : "⚠"} ${t}</div>`;
 const lawLive = k => { const o = $("#c" + k + "o"); if (!o) return;
-  if (k === 3) { const g = lv("c3w"), e = lv("c3e"); if (!g) return o.innerHTML = '<span class="xn">أدخل الأجر الإجمالي لعرض النتيجة.</span>';
-    const cap = g * .3, ex = Math.min(e, cap), sub = g - ex, ap = Math.min(Math.max(sub, 2700), 16700);
-    o.innerHTML = (e > cap ? lwk(0, `البدلات المستبعدة تجاوزت 30% من الأجر — احتُسب منها ${nf(cap)} ج فقط.`) : "") + lwr("الأجر الخاضع بعد البدلات المستبعدة", nf(sub) + " ج") + (sub < 2700 ? lwk(0, "الأجر أقل من الحد الأدنى — رُفع إلى 2,700 ج.") : sub > 16700 ? lwk(0, "الأجر أعلى من الحد الأقصى — خُفّض إلى 16,700 ج.") : "")
-      + lwr("أجر الاشتراك المعتمد", nf(ap) + " ج", "big") + lwr("حصة العامل (11%)", nf(ap * .11) + " ج") + lwr("حصة صاحب العمل (18.75%)", nf(ap * .1875) + " ج") + lwr("إجمالي الاشتراك الشهري", nf(ap * .2975) + " ج", "big"); }
-  else { const w = lv("c4w"), v = lv("c4y"), f = lv("c4f"), m = $("#c4u").value === "m", yrs = m ? v / 12 : v, mo = m ? v : v * 12; if (!w || !v || !f) return o.innerHTML = '<span class="xn">أدخل أجر التسوية والمدة ومعامل السن لعرض النتيجة.</span>';
-    const raw = w * yrs / f, f1 = w * .5, f2 = 1755, top = w * .8, base = Math.max(raw, f1, f2), fin = Math.min(base, top);
-    o.innerHTML = lwk(mo >= 300, mo >= 300 ? `مدة الاشتراك ${nf(mo)} شهر (${nf(yrs)} سنة) — مستوفاة (300 شهر / 25 سنة).` : `مدة الاشتراك ${nf(mo)} شهر (${nf(yrs)} سنة) — أقل من 300 شهر / 25 سنة، الشرط غير مستوفى.`)
-      + lwr("المعاش الخام (أجر التسوية × المدة ÷ المعامل)", nf(raw) + " ج") + lwr("50% من أجر التسوية", nf(f1) + " ج") + lwr("65% من الحد الأدنى (1,755 ج)", nf(f2) + " ج") + lwr("80% من أجر التسوية (الحد الأقصى)", nf(top) + " ج")
-      + lwk(1, base > top ? "طُبّق الحد الأقصى 80% من أجر التسوية." : raw >= Math.max(f1, f2) ? "المعادلة نفسها — لا حد أدنى ولا أقصى مطبّق." : f1 >= f2 ? "طُبّق الحد الأدنى 50% من أجر التسوية." : "طُبّق الحد الأدنى 65% من الحد الأدنى للأجر التأميني (1,755 ج).")
+  if (k === 3) { const md = o.closest(".lwc").dataset.mode || "a", late = $("#c3yr").value === "2027", [lo, hi] = late ? [3200, 19300] : [2700, 16700], yl = late ? "من يناير 2027" : "2026", cl = x => Math.min(Math.max(x, lo), hi);
+    const bnd = x => x < lo ? lwk(0, `الأجر أقل من الحد الأدنى للأجر التأميني (${nf(lo)} ج) — ${yl}.`) : x > hi ? lwk(0, `الأجر أعلى من الحد الأقصى للأجر التأميني (${nf(hi)} ج) — ${yl}.`) : lwk(1, `الأجر ضمن الحدود القانونية (${nf(lo)} – ${nf(hi)} ج) — ${yl}.`);
+    const sh = x => lwr("حصة العامل (11%)", nf(x * .11) + " ج") + lwr("حصة صاحب العمل / الشركة (18.75% قطاع خاص)", nf(x * .1875) + " ج") + lwr("إجمالي اشتراك التأمينات (29.75%)", nf(x * .2975) + " ج", "big") + lwr("الأجر بعد خصم حصة العامل", nf(x * .89) + " ج");
+    const ask = t => o.innerHTML = `<span class="xn">${t}</span>`;
+    if (md === "a") { const w = lv("c3a"); if (!w) return ask("أدخل الأجر التأميني لعرض النتيجة.");
+      o.innerHTML = bnd(w) + sh(w) + (w < lo || w > hi ? lwr("الأجر المعتمد بعد التقييد بالحدود", nf(cl(w)) + " ج") + lwr("إجمالي الاشتراك على الأجر المعتمد", nf(cl(w) * .2975) + " ج", "big") : ""); }
+    else if (md === "b") { const t = lv("c3t"), i = lv("c3i"), cp = Math.min(100, Math.max(0, $("#c3p").value === "" ? 25 : lv("c3p"))); if (!t) return ask("أدخل المرتب الكلي والحوافز لعرض النتيجة.");
+      if (i > t) return o.innerHTML = lwk(0, "الحوافز أكبر من المرتب الكلي — راجع المدخلات.");
+      const mx = t * cp / 100, ex = Math.max(0, i - mx), ok = i - ex, ref = t - ok;
+      o.innerHTML = lwr(`الحد الأقصى للحوافز (${nf(cp)}% من المرتب الكلي)`, nf(mx) + " ج") + lwr("الحوافز المُدخلة", nf(i) + " ج") + (ex > 0 ? lwk(0, `الحوافز تتجاوز النسبة المحددة بمقدار ${nf(ex)} ج — يُعاد ضمّه للأجر المرجعي.`) : lwk(1, "الحوافز ضمن النسبة المحددة."))
+        + lwr("الزيادة / الفائض في الحوافز", nf(ex) + " ج") + lwr("الأجر المرجعي / المفترض بعد إعادة الضبط", nf(ref) + " ج", "big") + lwr("إجمالي الأجر المحسوب (مرجعي + حوافز مسموحة)", nf(ref + ok) + " ج", "big")
+        + bnd(ref) + lwr("الأجر المرجعي بعد التقييد بالحدود", nf(cl(ref)) + " ج") + sh(cl(ref))
+        + `<div class="xn">نسبة سقف الحوافز (الافتراضي 25%) معامل لنموذج الحساب يحدده المستخدم وليست نصاً قانونياً؛ الحد الأقصى = النسبة × المرتب الكلي، والفائض يُضاف للأجر المرجعي.</div>`; }
+    else { const g = lv("c3w"), e = lv("c3e"); if (!g) return ask("أدخل الأجر الإجمالي لعرض النتيجة.");
+      const cap = g * .3, ex = Math.min(e, cap), sub = g - ex, ap = cl(sub);
+      o.innerHTML = (e > cap ? lwk(0, `البدلات المستبعدة تجاوزت 30% من الأجر — احتُسب منها ${nf(cap)} ج فقط.`) : "") + lwr("الأجر الخاضع بعد البدلات المستبعدة", nf(sub) + " ج") + (sub < lo ? lwk(0, `الأجر أقل من الحد الأدنى — رُفع إلى ${nf(lo)} ج.`) : sub > hi ? lwk(0, `الأجر أعلى من الحد الأقصى — خُفّض إلى ${nf(hi)} ج.`) : "")
+        + lwr("أجر الاشتراك المعتمد", nf(ap) + " ج", "big") + lwr("حصة العامل (11%)", nf(ap * .11) + " ج") + lwr("حصة صاحب العمل (18.75%)", nf(ap * .1875) + " ج") + lwr("إجمالي الاشتراك الشهري", nf(ap * .2975) + " ج", "big"); } }
+  else if (k === 5) { const c = o.closest(".lwc"), nz = x => String(x).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[\u064B-\u0652]/g, ""), q = nz($("#c5q").value.trim());
+    c.querySelectorAll(".inj-i").forEach(e => e.hidden = !!q && !nz(e.textContent).includes(q)); c.querySelectorAll(".inj-g").forEach(g => { const v = [...g.querySelectorAll(".inj-i")].some(e => !e.hidden); g.hidden = !v; if (q && v) g.open = true; });
+    const sel = new Set([...c.querySelectorAll("[data-i]:checked")].map(e => e.dataset.i)), ns = [], it = [], P = id => INJP[id], L = id => INJL[id];
+    const top = ids => { const h = ids.filter(i => sel.has(i)); if (!h.length) return null; const t = h.reduce((a, b) => P(b) > P(a) ? b : a); if (h.length > 1) ns.push(`اعتُمد أعلى مستوى فقط (${L(t)}) واستُبعد الباقي لأنه داخل نفس الطرف.`); return t; };
+    const comb = ps => { let t = 0; const st = [...ps].sort((a, b) => b - a).map((p, i) => { const n = Math.min(100, i ? t + p * (1 - t / 100) : p), s = i ? `${nf(t)} + ${nf(p)} × (١ − ${nf(t)}/١٠٠) = ${nf(n)}` : `P1 = ${nf(p)}`; t = n; return s; }); return { t, st }; };
+    const arm = { R: top(["ar1", "ar2", "ar3"]), L: top(["al1", "al2", "al3"]) };
+    for (const id of Object.values(arm)) if (id) it.push([L(id), P(id)]);
+    for (const [s, ids, cap, nm] of [["R", ["fr1", "fr2", "fr3", "fr4", "fr5", "fr6"], P("ar3"), "اليمنى"], ["L", ["fl1", "fl2", "fl3", "fl4", "fl5", "fl6"], P("al3"), "اليسرى"]]) { let h = ids.filter(i => sel.has(i)); if (!h.length) continue;
+      if (arm[s]) { ns.push(`أصابع اليد ${nm} داخلة في بتر الذراع/اليد ${nm} فلم تُحتسب منفصلة.`); continue; } if (sel.has(ids[0])) h = h.filter(i => i !== ids[1]);
+      const f = comb(h.map(P)); it.push([`أصابع اليد ${nm} مجتمعة${f.t > cap ? ` (حد أقصى ${nf(cap)}% = فقد اليد كلها)` : ""}`, Math.min(f.t, cap)]); }
+    ["ll1", "ll2", "ll3", "ll4"].forEach(i => sel.has(i) && it.push([L(i), P(i)]));
+    if (sel.has("ll5")) { const n = Math.min(9, Math.max(1, Math.round(lv("c5n")) || 1)); for (let i = 0; i < n; i++) it.push([`${L("ll5")} (${i + 1})`, P("ll5")]); }
+    if (sel.has("se1")) { it.push([L("se1"), 100]); if (sel.has("se2")) ns.push("فقد إبصار العينين يشمل العين الواحدة."); } else if (sel.has("se2")) it.push([L("se2"), 35]);
+    if (sel.has("se3")) { it.push([L("se3"), 55]); if (sel.has("se4")) ns.push("فقد السمع للأذنين يشمل الأذن الواحدة."); } else if (sel.has("se4")) it.push([L("se4"), 20]);
+    const ov = $("#c5m").value.trim(), full = $("#c5f").checked, w = lv("c5w"), { t, st } = comb(it.map(x => x[1]));
+    if (!it.length && ov === "" && !full) return o.innerHTML = '<span class="xn">اختر إصابة من الجدول أو أدخل نسبة العجز لعرض النتيجة.</span>';
+    const man = ov !== "" ? Math.min(100, Math.max(0, parseFloat(ov) || 0)) : null, p = full ? 100 : man ?? t;
+    const pay = !w ? '<span class="xn">أدخل أجر التسوية لحساب التعويض / المعاش.</span>' : p <= 0 ? lwk(1, "نسبة العجز صفر — لا تعويض ولا معاش.")
+      : p >= 100 ? lwr("معاش عجز كامل شهري (تقديري استرشادي)", nf(w * .8) + " ج", "big") + `<code class="fx">${nf(w)} × ٨٠%</code>`
+      : p < 35 ? lwr("تعويض دفعة واحدة (تقديري استرشادي وفق 4 سنوات معاش كامل)", nf(w * 12 * 4 * p / 100) + " ج", "big") + `<code class="fx">${nf(w)} × ١٢ × ٤ × (${nf(p)} ÷ ١٠٠)</code>`
+      : lwr("معاش إصابة عمل شهري (تقديري استرشادي)", nf(w * p / 100) + " ج", "big") + `<code class="fx">${nf(w)} × (${nf(p)} ÷ ١٠٠)</code>`;
+    o.innerHTML = ns.map(n => lwk(0, n)).join("") + (it.length ? '<div class="lws3">معادلة الدمج (القدرة المتبقية)</div>' + it.slice().sort((a, b) => b[1] - a[1]).map(x => lwr(x[0], nf(x[1]) + "%")).join("") + (st.length > 1 ? st.map((s, i) => `<code class="fx">${i ? `الخطوة ${nf(i + 1)}: ` : ""}${s}</code>`).join("") : "") + lwr("نسبة الدمج المحسوبة", nf(t) + "%") : "")
+      + (full ? lwk(0, "تم اعتماد عجز كامل / عدم القدرة على مزاولة المهنة الأصلية: النسبة 100%.") : man !== null ? lwk(1, `اعتُمدت النسبة المُدخلة يدوياً (${nf(man)}%) بدل المحسوبة — يُفترض أنها نسبة اللجنة الطبية.`) : "")
+      + lwr("إجمالي نسبة العجز الاسترشادية (%)", nf(p) + "%", "big") + `<div class="lws3">${p >= 100 ? "الفئة: 100% عجز كامل" : p < 35 ? "الفئة: أقل من 35% — تعويض" : "الفئة: من 35% إلى 99% — معاش"}</div>` + pay
+      + '<div class="xn">تقديري استرشادي — النسبة تحددها اللجنة الطبية المختصة رسمياً (مع حق التظلم والتحكيم الطبي)، والصرف النهائي يقرره الجهاز المختص.</div>'; }
+  else { const w = lv("c4w"), v = lv("c4y"), f = lv("c4f"), m = $("#c4u").value === "m", yrs = m ? v / 12 : v, mo = m ? v : v * 12, mw = $("#c4yr").value === "2027" ? 3200 : 2700, svc = $("#c4s").checked;
+    if (!v) return o.innerHTML = '<span class="xn">أدخل مدة الاشتراك الفعلية أولاً لفحص الاستحقاق.</span>';
+    const okM = mo >= 300, rem = Math.ceil(300 - mo - 1e-9), ok = okM && svc;      // Step 1 — eligibility first
+    let h = '<div class="lws3">الخطوة 1 — فحص الاستحقاق</div>' + lwk(okM, `مدة الاشتراك الفعلية ${nf(mo)} شهر (${nf(yrs)} سنة) — ${okM ? "تستوفي" : "لا تستوفي"} الحد الأدنى 300 شهر (25 سنة).`)
+      + lwk(svc, svc ? "تم تأكيد انتهاء الخدمة وعدم الخضوع لتأمين الشيخوخة والعجز والوفاة." : "لم يُؤكَّد انتهاء الخدمة / عدم الخضوع للتأمين وقت الطلب — شرط لازم للاستحقاق.")
+      + lwk(ok, `<b>${ok ? "مستحق للمعاش المبكر (حسب المدخلات)" : okM ? "المدة مستوفاة — بانتظار شرط انتهاء الخدمة" : "غير مستحق للمعاش المبكر حالياً"}</b>`);
+    if (!okM) h += lwr("المتبقي للوصول إلى 300 شهر", `${nf(rem)} شهر (${nf(Math.floor(rem / 12))} سنة${rem % 12 ? ` و${nf(rem % 12)} شهر` : ""})`);
+    if (!w || !f) return o.innerHTML = h + '<span class="xn">أدخل أجر التسوية ومعامل السن لعرض الحساب.</span>';
+    const raw = w * yrs / f, f1 = w * .5, f2 = mw * .65, top = w * .8, fl = Math.max(f1, f2), base = Math.max(raw, fl), fin = Math.min(base, top);      // Step 2 — formula
+    o.innerHTML = h + `<div class="lws3">${ok ? "الخطوة 2 — حساب المعاش" : "الخطوة 2 — نتيجة المعادلة للاسترشاد فقط (غير مستحق حالياً)"}</div>`
+      + lwr("المعاش الخام (أجر التسوية × المدة ÷ المعامل)", nf(raw) + " ج") + lwr("50% من أجر التسوية", nf(f1) + " ج") + lwr(`65% من الحد الأدنى للأجر التأميني (${nf(mw)} ج)`, nf(f2) + " ج") + lwr("80% من أجر التسوية (الحد الأقصى)", nf(top) + " ج")
+      + lwk(1, base > top ? "الحاكم: الحد الأقصى 80% من أجر التسوية." : raw >= fl ? "الحاكم: المعادلة نفسها — لا حد أدنى ولا أقصى مطبّق." : f1 >= f2 ? "الحاكم: الحد الأدنى 50% من أجر التسوية." : `الحاكم: الحد الأدنى 65% من الحد الأدنى للأجر التأميني (${nf(mw)} ج).`)
       + lwr("المعاش الشهري التقديري", nf(fin) + " ج", "big") + '<div class="xn">تقديري استرشادي — المرجع النهائي حساب الهيئة القومية للتأمين الاجتماعي.</div>'; } };
 document.addEventListener("input", e => { const c = e.target.closest?.("#mBox .lwc"); if (c) lawLive(+c.querySelector(".lwo").id[1]); });
 document.addEventListener("change", e => { const c = e.target.closest?.("#mBox .lwc"); if (c) lawLive(+c.querySelector(".lwo").id[1]); });
@@ -1624,6 +1704,7 @@ const ACT = {
   regList: need(() => { openModal("قائمة العمال المسجلين", regHtml(), true, true); renderReg(); }),
   async regTog(id) { const w = S.workers.find(x => x.id === id); if (!w) return; await run("Saving…", w.listed === false ? "تم تفعيل العامل في القائمة العاملة ✓" : "تم إخفاء العامل من القائمة العاملة.", () => updateDoc(doc(col("workers"), id), { listed: w.listed === false })); },
   laws: () => openModal("قوانين العمل والتأمينات والمعادلات", LAWS_VIEW(), true, true),
+  lawMode: (m, el) => { const c = el.closest(".lwc"); c.dataset.mode = m; c.querySelectorAll(".lwt button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === m)); lawLive(3); },
   lawTog: id => { const c = document.getElementById(id), o = c.dataset.o !== "1"; c.dataset.o = o ? 1 : 0; c.querySelector(".lwh").setAttribute("aria-expanded", o); },
   lawAll: () => { const L = [...document.querySelectorAll("#mBox .lw")], o = L.some(c => c.dataset.o !== "1"); L.forEach(c => { c.dataset.o = o ? 1 : 0; c.querySelector(".lwh").setAttribute("aria-expanded", o); }); },
   lawCopy: async () => { try { await navigator.clipboard.writeText(LAWS_TXT()); toast("تم نسخ المحتوى ✓", 1); } catch { toast("تعذّر النسخ."); } },
