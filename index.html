@@ -680,6 +680,39 @@ input,select,textarea,.i{max-width:100%}
 #mBox .inj-i input[type=checkbox],#mBox .lwc #c5f{width:1.2rem;height:1.2rem;flex:none;accent-color:rgb(var(--g-ac))}#mBox .inj-i b{direction:ltr;color:var(--g-tx);white-space:nowrap}#mBox .inj-n{width:4rem!important;padding:.25rem .4rem}
 #mBox .inj-i[hidden],#mBox .inj-g[hidden]{display:none!important}
 </style>
+<style id="sech">
+/* Safety Guide section headings: stronger weight, clear spacing, glowing gradient underline (static — no layout shift) */
+#mBox .rf{gap:2rem}
+#mBox .rf>section:not(.lw)>h3{position:relative;display:block;font-size:clamp(1.15rem,.5vw + 1.05rem,1.45rem);font-weight:900;line-height:1.5;letter-spacing:.01em;margin:.5rem 0 1.1rem;padding:.3rem 0 .8rem;color:var(--g-tx)!important}
+#mBox .rf>section:not(.lw)>h3::after{content:"";position:absolute;inset-inline:0;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,rgb(var(--g-ac,13 148 136)) 10%,rgb(var(--g-lt,94 234 212)) 50%,rgb(var(--g-ac,13 148 136)) 90%,transparent);box-shadow:0 0 8px rgb(var(--g-ac,13 148 136) / .5),0 0 18px rgb(var(--g-ac,13 148 136) / .25)}
+html.dark #mBox .rf>section:not(.lw)>h3::after{box-shadow:0 0 10px rgb(var(--g-lt,94 234 212) / .7),0 0 24px rgb(var(--g-ac,13 148 136) / .45)}
+</style>
+<style id="rfhl">
+/* quick-jump target pulse: box-shadow + background tint only (no layout/transform), ~1.7s, 2 soft pulses */
+#mBox .rfhl{border-radius:12px;animation:rfPulse 1.7s ease-in-out 1 both}
+@keyframes rfPulse{0%,100%{box-shadow:0 0 0 0 rgb(var(--g-ac,13 148 136) / 0);background-color:transparent}22%,68%{box-shadow:0 0 0 4px rgb(var(--g-ac,13 148 136) / .4),0 0 18px rgb(var(--g-ac,13 148 136) / .35);background-color:rgb(var(--g-ac,13 148 136) / .12)}45%{box-shadow:0 0 0 1px rgb(var(--g-ac,13 148 136) / .2);background-color:rgb(var(--g-ac,13 148 136) / .04)}}
+@media (prefers-reduced-motion:reduce){#mBox .rfhl{animation:none!important;box-shadow:0 0 0 3px rgb(var(--g-ac,13 148 136) / .45);background-color:rgb(var(--g-ac,13 148 136) / .1)}}
+</style>
+<style id="ptab">
+/* hazardous substances: compact fixed-layout RTL table — fits the width, no sideways scroll */
+#mBox table.pt{width:100%;table-layout:fixed;border-collapse:collapse;border:1px solid var(--g-bd);border-radius:12px;overflow:hidden;font-size:.9rem;color:var(--g-tx)}
+#mBox table.pt col:first-child{width:46%}
+#mBox table.pt th,#mBox table.pt td{padding:.45rem .5rem!important;border:1px solid var(--g-bd);vertical-align:middle;overflow-wrap:anywhere;word-break:normal;white-space:normal!important;line-height:1.5;color:var(--g-tx);background:var(--g-sf)}
+#mBox table.pt th{background:var(--g-fl);font-weight:800;text-align:center;font-size:.85rem}#mBox table.pt th:first-child{text-align:right}#mBox table.pt th small{display:block;font-weight:600;font-size:.72rem;color:var(--g-mu)}
+#mBox table.pt th:first-child{width:46%}#mBox table.pt td:not(:first-child){text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+#mBox table.pt td .n{font-weight:800}#mBox table.pt td .e{font-size:.74rem;color:var(--g-mu);text-align:right;margin-top:.1rem}
+#mBox table.pt tbody tr:nth-child(even) td{background:var(--g-fl)}#mBox table.pt tr[hidden]{display:none}#mBox table.pt #pelE td{text-align:center;font-weight:700;padding:.9rem!important}
+@media (max-width:420px){#mBox table.pt{font-size:.8rem}#mBox table.pt th,#mBox table.pt td{padding:.35rem .3rem!important}#mBox table.pt td .e{font-size:.68rem}}
+@media (min-width:900px){#mBox table.pt{font-size:1rem}#mBox table.pt th,#mBox table.pt td{padding:.6rem .8rem!important}}
+</style>
+<style id="idgcss">
+.idg{display:grid;gap:.6rem;min-width:0;margin-bottom:.8rem}.idg svg{width:100%;max-width:30rem;height:auto;display:block;margin-inline:auto;overflow:visible}
+#mBox .idt{font-weight:800;font-size:1.05rem;margin:.9rem 0 .4rem;color:var(--g-tx)}
+#mBox .ig{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}#mBox .ig circle{fill:var(--g-fl,#fff);stroke:var(--c);stroke-width:3;transition:transform .2s,fill-opacity .2s;transform-box:fill-box;transform-origin:center}
+#mBox .ig text{fill:var(--g-tx,#111);pointer-events:none}#mBox .ig:hover circle{transform:scale(1.05)}#mBox .ig.on circle{fill:var(--c);fill-opacity:.28;stroke-width:6;transform:scale(1.07)}#mBox .ig:focus-visible circle{stroke:var(--g-tx,#111);stroke-width:5}
+#mBox .fr{padding:.35rem 0;color:var(--g-tx)}#mBox .fr b{display:block;font-weight:800;color:var(--g-tx)}#mBox .fr ul{list-style:disc;padding-inline-start:1.25rem;display:grid;gap:.25rem;line-height:1.85}#mBox .fr li::marker{color:var(--c)}
+#mBox .fr.warn{margin-top:.35rem;padding:.45rem .7rem;border-radius:10px;border:1px solid var(--g-bd);border-inline-start:5px solid var(--g-bad,#dc2626);background:var(--g-sf)}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-800">
 <div id="intro" style="display:none;position:fixed;inset:0;z-index:120;background:#000;align-items:center;justify-content:center">
@@ -1496,7 +1529,7 @@ const REF = () => `<div class="rf" dir="rtl"><button type="button" data-act="law
   ${rs("rf-emp", "🦺 التزامات صاحب العمل المعتادة", `<ul class="list-disc grid gap-1"><li>يوفّر مكان شغل آمن، ويعمل تقييم مخاطر وتعليمات سلامة مكتوبة.</li><li>يدّي العمال معدات الوقاية الشخصية (PPE) المناسبة مجانًا ويدرّبهم على استخدامها.</li>
     <li>كشف طبي قبل التعيين وكشف دوري، وحفظ السجلات الطبية.</li><li>يمسك سجل إصابات العمل والأمراض المهنية ويبلّغ الجهات في الميعاد القانوني.</li><li>خطط مكافحة الحريق والطوارئ والإخلاء، وتغطية أجزاء الماكينات الخطرة، وتخزين المواد الخطرة بشكل آمن.</li>
     <li>وحدة أو مسؤول سلامة ولجنة سلامة حسب حجم المنشأة، والتعاون مع مفتشي العمل.</li></ul>`, "للاسترشاد فقط — اتأكد من أرقام المواد والمواعيد والعقوبات من النص الرسمي للقانون الساري.")}
-  ${rs("rf-pel", "☣️ حدود التعرض للمواد الخطرة والحدود السقفية", `<input id="pelQ" type="search" placeholder="بحث عن مادة / Search substance" class="i !mt-0 mb-2"><div id="pelL" class="rfl">${PEL.map(r => ri(r[1], r[0], [["TWA 8 ساعات", r[2]], ["قصير المدى / سقفي", r[3]]])).join("")}</div>`,
+  ${rs("rf-pel", "☣️ حدود التعرض للمواد الخطرة والحدود السقفية", `${idgHtml("exp")}<input id="pelQ" type="search" placeholder="بحث عن مادة / Search substance" class="i !mt-0 mb-2"><table class="pt"><thead><tr><th>المادة</th><th>TWA<small>8 ساعات</small></th><th>STEL / سقفي<small>قصير المدى</small></th></tr></thead><tbody id="pelL">${PEL.map(r => `<tr data-r><td><div class="n">${esc(r[1])}</div><div class="e" dir="ltr">${esc(r[0])}</div></td><td dir="ltr">${esc(r[2])}</td><td dir="ltr">${esc(r[3])}</td></tr>`).join("")}<tr id="pelE" hidden><td colspan="3">لا توجد مادة مطابقة للبحث.</td></tr></tbody></table>`,
     "الحد السقفي (Ceiling) معناه رقم ما ينفعش يتعدّى لحظة واحدة حتى. القيم دي إرشادية من ACGIH TLV. الحدود الملزمة قانونًا في مصر موجودة في الملحق 8 من قرار 338 لسنة 1995 (المعدل) — راجعها قبل ما تستخدم أي رقم في تقرير رسمي.")}
   ${rs("rf-noise", "🔊 الضوضاء", `<div class="rfl">${NOISE.map(r => ri(`${r[0]} dB(A)`, "", [["أقصى مدة تعرّض في اليوم", r[1]]])).join("")}</div>
     <ul class="list-disc mt-3 grid gap-1 text-sm"><li>الجدول ده بقاعدة ACGIH (حد 85 ديسيبل لمدة 8 ساعات، وكل زيادة 3 ديسيبل تنصّف المدة). حد OSHA الأمريكي 90 ديسيبل لـ 8 ساعات.</li><li>أي صوت لحظي (نبضي) أعلى من 140 ديسيبل (C) ممنوع تتعرّض له الأذن من غير حماية.</li>
@@ -1562,7 +1595,7 @@ const fireHtml = sel => (FS = sel, `<div class="fire"><svg viewBox="0 0 360 310"
 <p class="xn text-center">المثلث = الوقود + الحرارة + الأكسجين، والهرم الرباعي يضيف <b>التفاعل الكيميائي المتسلسل</b> في المنتصف. اضغط على أي عنصر لشرح مبسط.</p><div id="fireBox" aria-live="polite">${fireBox(sel)}</div></div>`);
 const fireMark = k => { $$q(".fg").forEach(g => { const on = g.dataset.id === k; g.classList.toggle("on", on); g.setAttribute("aria-pressed", on); }); };
 const $$q = s => [...document.querySelectorAll(s)];
-document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".fg")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".fg,.ig")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
 const FA = [
   { id: "fa1", t: "تأمين المكان وتقييم المصاب", s: [
     ["التصرف الفوري", ["تأمين المكان أولاً (فصل الكهرباء أو إبعاد مصدر الخطر).", "فحص الوعي والتنفس.", "طلب الإسعاف أو الطبيب فوراً في الحالات الطارئة."]],
@@ -1578,6 +1611,16 @@ const FA = [
   { id: "fa4", t: "الإغماء، الإجهاد الحراري، وصندوق الإسعافات", s: [
     ["الإغماء والإجهاد الحراري", ["نقل المصاب لمكان جيد التهوية ومظلل.", "فك الملابس الضيقة.", "رفع القدمين قليلاً في الإغماء البسيط (دون اشتباه إصابة رأس/رقبة).", "تقديم سوائل فقط عند الوعي الكامل والقدرة على البلع."]],
     ["صندوق الإسعافات الأولية", ["متابعة الشاش المعقم، الأربطة، اللاصق الطبي، المطهرات، القفازات الطبية.", "مراجعة تواريخ الصلاحية دورياً."]]] }];
+const RF = { a: 0, b: 0, h: null };   // quick-jump highlight timers
+/* ---- generic interactive SVG diagrams (tap element → concise explanation box below) ---- */
+const IDG = {
+  exp: { vb: "0 0 360 120", t: "مفاهيم حدود التعرض", links: [[36, 58, 306, 58]], nodes: [
+    { k: "x1", x: 306, y: 58, r: 36, i: "⏱️", l: ["TWA", "8 ساعات"], c: "#0ea5e9", t: "TWA (متوسط 8 ساعات)", rows: [["المعنى", "متوسط تركيز المادة المسموح يتعرض له العامل خلال وردية عمل 8 ساعات (أو 40 ساعة أسبوعياً)."]] },
+    { k: "x2", x: 216, y: 58, r: 36, i: "⏲️", l: ["STEL", "قصير المدى"], c: "#f59e0b", t: "STEL (قصير المدى)", rows: [["المعنى", "أقصى تركيز مسموح التعرض له لفترة قصيرة محددة (عادةً 15 دقيقة متواصلة) مع مراعاة عدد التكرار وفترات الراحة."]] },
+    { k: "x3", x: 126, y: 58, r: 36, i: "🚫", l: ["Ceiling", "سقفي"], c: "#ef4444", t: "Ceiling (الحد السقفي)", rows: [["المعنى", "الحد الذي يُمنع تجاوزه نهائياً ولو لثانية واحدة خلال فترة العمل."]] },
+    { k: "x4", x: 36, y: 58, r: 36, i: "🧪", l: ["ppm", "وحدة القياس"], c: "#10b981", t: "ppm (وحدة القياس)", rows: [["المعنى", "جزء في المليون (تركيز الغاز أو البخار في الهواء) — أو حسب الوحدة الموضحة في الجدول."]] }] } };
+const idgBox = (d, k) => { const n = IDG[d].nodes.find(x => x.k === k), w = h => /^(يُمنع|تنبيه)/.test(h); return `<div class="fbx" style="--c:${n.c}"><h4>${esc(n.t)}</h4>${n.rows.map(([h, v]) => `<div class="fr${w(h) ? " warn" : ""}"><b>${w(h) ? "⚠ " : ""}${esc(h)}</b>${Array.isArray(v) ? `<ul>${v.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p>${esc(v)}</p>`}</div>`).join("")}</div>`; };
+const idgHtml = d => { const D = IDG[d]; return `<div class="idg" id="idg-${d}"><svg viewBox="${D.vb}" role="group" aria-label="${D.t}" xmlns="http://www.w3.org/2000/svg">${(D.links || []).map(([a, b, c, e]) => `<line class="ftri" x1="${a}" y1="${b}" x2="${c}" y2="${e}"/>`).join("")}${D.nodes.map((n, j) => { const r = n.r || 42, m = n.l.length > 1; return `<g class="ig${j ? "" : " on"}" role="button" tabindex="0" data-act="idgSel" data-id="${n.k}" aria-label="${n.t}" aria-pressed="${!j}" style="--c:${n.c}"><circle cx="${n.x}" cy="${n.y}" r="${r}"/><text x="${n.x}" y="${n.y - (m ? 10 : 2)}" font-size="22" text-anchor="middle">${n.i}</text>${n.l.map((t, q) => `<text x="${n.x}" y="${n.y + (m ? 8 : 18) + q * 13}" font-size="${m ? 11 : 13}" font-weight="700" text-anchor="middle">${t}</text>`).join("")}</g>`; }).join("")}</svg><p class="xn text-center">اضغط على أي عنصر في الرسمة لعرض شرح مبسط له.</p><div class="idb" aria-live="polite">${idgBox(d, D.nodes[0].k)}</div></div>`; };
 const lwB = x => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const lwSec = c => c.s.map(([h, p, f]) => { const w = /^(يُمنع|تنبيه)/.test(h); return `<div class="lws${w ? " warn" : ""}"><h4>${w ? "⚠ " : ""}${esc(h)}</h4>${Array.isArray(p) ? `<ul>${p.map(x => `<li>${lwB(x)}</li>`).join("")}</ul>` : p ? `<p>${lwB(p)}</p>` : ""}${(f || []).map(x => `<code class="fx">${esc(x)}</code>`).join("")}</div>`; }).join("");
 const lwIn = (id, l, ph = "") => `<label class="grid gap-1 text-sm">${l}<input id="${id}" type="number" inputmode="decimal" min="0" class="i" placeholder="${ph}"></label>`;
@@ -1709,7 +1752,9 @@ const ACT = {
   lawAll: () => { const L = [...document.querySelectorAll("#mBox .lw")], o = L.some(c => c.dataset.o !== "1"); L.forEach(c => { c.dataset.o = o ? 1 : 0; c.querySelector(".lwh").setAttribute("aria-expanded", o); }); },
   lawCopy: async () => { try { await navigator.clipboard.writeText(LAWS_TXT()); toast("تم نسخ المحتوى ✓", 1); } catch { toast("تعذّر النسخ."); } },
   fireSel: id => { if (!FIRE[id]) return; $("#fireBox").innerHTML = fireBox(id); fireMark(id); },
-  rfGo: id => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+  idgSel: (id, el) => { const g = el?.closest?.(".ig") || document.querySelector(`.ig[data-id="${id}"]`), w = g?.closest(".idg"); if (!w) return; w.querySelector(".idb").innerHTML = idgBox(w.id.slice(4), id); w.querySelectorAll(".ig").forEach(x => { const on = x === g; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); },
+  rfGo: id => { const el = document.getElementById(id); if (!el) return; el.scrollIntoView({ behavior: "smooth", block: "start" }); clearTimeout(RF.a); clearTimeout(RF.b); RF.h?.classList.remove("rfhl");
+    RF.a = setTimeout(() => { const h = el.querySelector(":scope>h3") || el; h.classList.remove("rfhl"); void h.offsetWidth; h.classList.add("rfhl"); RF.h = h; RF.b = setTimeout(() => { h.classList.remove("rfhl"); RF.h = null; }, 1700); }, 380); },
   refs: () => openModal("Safety Guide", REF(), true, true),
   expo: () => openModal("حدود التعرض", EXPO(), true, true),
   xEx: id => { Object.entries(X_EX[id] || {}).forEach(([k, v]) => { const e = document.getElementById(k); if (e) e.value = v; }); xCalc(); },
@@ -1863,7 +1908,7 @@ document.addEventListener("change", e => { if (e.target.closest("#rc")) renderRe
   const fk = e.target.dataset.fill; if (fk && e.target.value) { const el = e.target.form.elements[fk]; el.value = el.type === "date" ? "" : e.target.value; e.target.value = ""; } if (e.target.id === "logoFile") uploadLogo(e.target.files[0]); });
 document.addEventListener("input", e => { const f = e.target.closest?.("[data-form=theme]"); if (f) previewUi(f);
   const g = e.target.closest?.("[data-form=studio]"); if (g) { e.target.dataset.t = 1; applySec(readSec(g)); }
-  if (e.target.id === "pelQ") { const q = e.target.value.toLowerCase(); document.querySelectorAll("#pelL [data-r]").forEach(r => r.hidden = !r.textContent.toLowerCase().includes(q)); } });
+  if (e.target.id === "pelQ") { const q = e.target.value.toLowerCase(); let n = 0; document.querySelectorAll("#pelL [data-r]").forEach(r => { r.hidden = !r.textContent.toLowerCase().includes(q); n += !r.hidden; }); const E = document.querySelector("#pelE"); if (E) E.hidden = n > 0; } });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && e.target.id === "aiQ") { e.preventDefault(); ACT.aiSend(); } if (e.key === "Escape") { $("#pdo").classList.add("hidden"); setSide(false); } if (e.key === "Escape") cfmRes ? cfmDone(false) : closeModal(); });
 $("#search").addEventListener("input", e => { S.q = e.target.value.trim().toLowerCase(); renderTable(); guard(globalSearch)(); });
 /* ======================= 11) VEHICLE INSPECTION MODULE (فحص المركبات) =======================
