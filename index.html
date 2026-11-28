@@ -762,6 +762,38 @@ html.dark #mBox table.pt td .n::after{box-shadow:0 0 5px rgb(var(--g-lt,94 234 2
 .pxb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:3rem;padding:.4rem .6rem;border:1px solid var(--g-bd);border-radius:10px;background:var(--g-sf);color:var(--g-tx);font-weight:700;text-align:center;overflow-wrap:anywhere}.pxb small{font-weight:500;color:var(--g-mu)}
 .pxb.on{border-color:rgb(var(--g-ac,13 148 136));box-shadow:0 0 0 2px rgb(var(--g-ac,13 148 136) / .35)}
 </style>
+<style id="wk-fix">
+/* workers tables: words, codes and numbers never break letter-by-letter; any overflow scrolls INSIDE the table wrapper only */
+.wtw,.regw{max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.wtw table,.regw table{width:100%;min-width:36rem!important;table-layout:auto;font-size:.84rem;line-height:1.45}
+.wtw th,.wtw td,.regw th,.regw td{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none;padding:.5rem .65rem!important;text-align:start;vertical-align:middle;height:auto}
+.wtw th:nth-child(1),.wtw td:nth-child(1),.regw th:nth-child(1),.regw td:nth-child(1){width:3.5rem;min-width:3.5rem;text-align:center;font-variant-numeric:tabular-nums}
+.wtw th:nth-child(2),.wtw td:nth-child(2),.regw th:nth-child(2),.regw td:nth-child(2){min-width:4.5rem;font-variant-numeric:tabular-nums}
+.wtw th:nth-child(3),.wtw td:nth-child(3),.regw th:nth-child(3),.regw td:nth-child(3){min-width:9rem;font-weight:600}
+.wtw th:nth-child(4),.wtw td:nth-child(4),.regw th:nth-child(4),.regw td:nth-child(4){min-width:6rem}
+.wtw th:nth-child(5),.wtw td:nth-child(5),.regw th:nth-child(5),.regw td:nth-child(5){min-width:6.5rem}
+.wtw td:nth-child(n+6),.regw td:nth-child(n+6){white-space:normal!important;min-width:9rem;max-width:16rem}
+.wtw td.empty{white-space:normal!important}
+/* header · actions · filter pills */
+#wv{min-width:0}
+.wtop{display:grid;gap:.5rem;min-width:0}
+.wtitle{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .6rem;min-width:0}.wtitle h2{margin:0;line-height:1.3;overflow-wrap:break-word}
+.wact{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;min-width:0}
+.wact .b,.wact select{min-height:2.4rem;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;max-width:100%}
+.wact .hbar{display:inline-flex;flex-wrap:wrap;gap:.4rem}
+.wact [data-act=add]{margin-inline-start:auto}
+.hfbar{display:flex;flex-wrap:wrap;gap:.4rem;min-width:0}
+.hfp{min-height:2.3rem;padding:.2rem .85rem;border-radius:999px;font-size:.85rem;font-weight:600;white-space:nowrap;border:1.5px solid var(--g-bd,#cbd5e1);background:var(--g-fl,var(--cd,#fff));color:var(--g-tx,inherit);cursor:pointer;touch-action:manipulation}
+.hfp b{margin-inline-start:.25rem}
+.hfp.on{background:rgb(var(--g-ac,13 148 136));border-color:rgb(var(--g-ac,13 148 136));color:#fff}
+.hfp:focus-visible{outline:2px solid rgb(var(--g-ac,13 148 136));outline-offset:2px}
+@media (max-width:420px){.wact .b,.wact select{flex:1 1 calc(50% - .4rem);font-size:.82rem;padding-inline:.5rem}.wact [data-act=add]{flex-basis:100%}.wact .hbar{flex:1 1 100%}.wact .hbar .b{flex:1 1 0}}
+#mBody .regw table{min-width:36rem!important;width:100%}
+#mBody .regw th,#mBody .regw td{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+#mBody .regw td:nth-child(6){white-space:normal!important}
+.regw td:nth-child(7),.regw th:nth-child(7){white-space:nowrap!important;min-width:6.5rem;max-width:none}
+</style>
+
 </head>
 <body class="bg-slate-100 text-slate-800">
 <div id="intro" style="display:none;position:fixed;inset:0;z-index:120;background:#000;align-items:center;justify-content:center">
@@ -834,10 +866,10 @@ html.dark #mBox table.pt td .n::after{box-shadow:0 0 5px rgb(var(--g-lt,94 234 2
         <div class="wbar"><button data-act="wmenu" class="b flex items-center gap-2" aria-label="القائمة الرئيسية"><svg class="w-5 h-5 flip" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>القائمة الرئيسية</span></button></div>
         <div id="wdepts" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
         <div id="wlist" class="hidden grid gap-3">
-          <div class="flex flex-wrap items-center gap-2"><h2 id="deptTitle" class="font-bold text-lg me-auto"></h2><span id="count" class="text-sm text-slate-500"></span>
-            <select id="sortSel" class="b" aria-label="Sort"><option value="serial">Sort: default</option><option value="codeA">Code ↑</option><option value="codeD">Code ↓</option><option value="nameA">Name A–Z</option><option value="nameD">Name Z–A</option></select>
-            <span class="hbar"><button type="button" data-act="xPrint" data-id="workers" class="b">🖨 طباعة</button><button type="button" data-act="xXls" data-id="workers" class="b">📊 Excel</button></span><button data-act="regList" class="b">📋 قائمة العمال المسجلين</button><button data-act="add" class="b bp" aria-label="Add worker">+ Add worker</button></div>
-          <div id="hfBar" class="flex gap-2 overflow-x-auto pb-1" aria-label="Quick filters"></div>
+          <div class="wtop"><div class="wtitle"><h2 id="deptTitle" class="font-bold text-lg"></h2><span id="count" class="text-sm text-slate-500"></span></div>
+            <div class="wact"><select id="sortSel" class="b" aria-label="Sort"><option value="serial">Sort: default</option><option value="codeA">Code ↑</option><option value="codeD">Code ↓</option><option value="nameA">Name A–Z</option><option value="nameD">Name Z–A</option></select>
+            <span class="hbar"><button type="button" data-act="xPrint" data-id="workers" class="b">🖨 طباعة</button><button type="button" data-act="xXls" data-id="workers" class="b">📊 Excel</button></span><button data-act="regList" class="b">📋 قائمة العمال المسجلين</button><button data-act="add" class="b bp" aria-label="Add worker">+ Add worker</button></div></div>
+          <div id="hfBar" class="hfbar" aria-label="Quick filters"></div>
           <div class="wtw"><table id="wt"><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
         </div>
       </section>
@@ -870,8 +902,9 @@ html.dark #mBox table.pt td .n::after{box-shadow:0 0 5px rgb(var(--g-lt,94 234 2
 <div id="spin" role="status" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[70] bg-slate-900 text-white text-sm px-4 py-2 rounded-full shadow flex items-center gap-2">
   <span class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span><span id="spinT">Saving…</span></div>
 <div id="cfm" role="alertdialog" aria-modal="true" class="hidden fixed inset-0 z-[80] bg-slate-900/60 grid place-items-center p-4">
-  <div class="bg-white rounded-xl p-5 max-w-sm w-full shadow-xl"><h3 class="font-bold text-lg">Are you sure?</h3><p id="cfmT" class="text-sm text-slate-600 my-3"></p>
-    <div class="flex justify-end gap-2"><button id="cfmNo" data-act="cfmNo" class="b">Cancel</button><button id="cfmYes" data-act="cfmYes" class="b !bg-red-600 !text-white !border-red-600">Delete</button></div></div></div>
+  <div class="bg-white rounded-xl p-5 max-w-sm w-full shadow-xl"><h3 class="font-bold text-lg">Are you sure?</h3><p id="cfmT" class="text-sm text-slate-600 my-3 whitespace-pre-line"></p>
+    <div id="cfmWBox" class="hidden mb-3"><label for="cfmW" class="text-xs font-semibold block"><span id="cfmWL"></span></label><input id="cfmW" class="i !mt-1 w-full" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="flex justify-end gap-2"><button id="cfmNo" data-act="cfmNo" class="b">Cancel</button><button id="cfmYes" data-act="cfmYes" class="b !bg-red-600 !text-white !border-red-600 disabled:opacity-40 disabled:cursor-not-allowed">Delete</button></div></div></div>
 <div id="veh" dir="rtl" lang="ar" class="hidden fixed inset-0 z-[45] overflow-auto">
   <div class="vtopwrap"><header class="vhead flex items-center gap-2 px-3 py-3">
     <button data-act="vBack" class="vsq" aria-label="رجوع"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7" transform="matrix(-1 0 0 1 24 0)"/></svg></button>
@@ -966,7 +999,10 @@ const run = async (label, done, fn) => {
 };
 let cfmRes;                                            // "Are you sure?" dialog (Cancel is focused by default)
 const confirmBox = (msg, yes = "Delete") => new Promise(r => { cfmRes = r; $("#cfmT").textContent = msg; $("#cfmYes").textContent = yes; $("#cfm").classList.remove("hidden"); $("#cfmNo").focus(); });
-const cfmDone = v => { $("#cfm").classList.add("hidden"); cfmRes?.(v); cfmRes = null; };
+const cfmDone = v => { $("#cfm").classList.add("hidden"); $("#cfmWBox").classList.add("hidden"); $("#cfmYes").disabled = false; cfmRes?.(v); cfmRes = null; };
+const confirmWord = (msg, word, yes = "تأكيد") => new Promise(r => {   // destructive actions: the confirm button stays disabled until the exact word is typed; Cancel / Esc = nothing happens
+  cfmRes = r; $("#cfmT").textContent = msg; const yb = $("#cfmYes"), w = $("#cfmW"); yb.textContent = yes; yb.disabled = true; w.value = ""; $("#cfmWL").textContent = `للمتابعة اكتب كلمة التأكيد «${word}» ثم اضغط «${yes}»:`; $("#cfmWBox").classList.remove("hidden");
+  w.oninput = () => { yb.disabled = vn(w.value) !== vn(word); }; w.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); if (!yb.disabled) cfmDone(true); } }; $("#cfm").classList.remove("hidden"); w.focus(); });
 const hasText = s => !!(s || "").trim() && !/^(—|-|لا يوجد|none|n\/a)$/i.test(s.trim());   // "لا يوجد" counts as empty
 const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const fmt = d => d.toLocaleDateString("en-CA"), sameDay = (a, b) => a.toDateString() === b.toDateString();
@@ -1053,8 +1089,8 @@ function renderTable() {
   $("#thead").innerHTML = WCOLS.map(([k, l]) => `<th>${esc(S.cfg.labels?.[k] || l)}</th>`).join("");
   const r = vis(), bs = base(), cnt = k => bs.filter(w => health(w) === k).length;
   $("#hfBar").innerHTML = [["all", "All", bs.length], ["injury", "🔴 Active injury", cnt("injury")], ["chronic", "🟠 Chronic", cnt("chronic")], ["ok", "🟢 Normal", cnt("ok")]]
-    .map(([k, l, n]) => `<button data-act="hfilter" data-id="${k}" class="px-3 py-1 rounded-full text-sm whitespace-nowrap border ${S.hf === k ? "bg-slate-800 text-white border-slate-800" : "bg-white border-slate-300 hover:bg-slate-100"}">${l} <b>${n}</b></button>`).join("");
-  $("#tbody").innerHTML = r.map((w, i) => `<tr data-act="wopen" data-id="${w.id}"><td>${esc(w.serial || i + 1)}</td><td dir="ltr">${esc(w.code)}</td><td><span title="${esc(HEALTH[health(w)][0])}">${HEALTH[health(w)][2]}</span> ${esc(w.name)}</td><td>${esc(dn(w.dept))}</td><td>${esc(w.profession)}</td><td>${hasText(w.chronic) ? esc(w.chronic) : "—"}</td></tr>`).join("")
+    .map(([k, l, n]) => `<button data-act="hfilter" data-id="${k}" class="hfp${S.hf === k ? " on" : ""}" aria-pressed="${S.hf === k}">${l} <b>${n}</b></button>`).join("");
+  $("#tbody").innerHTML = r.map((w, i) => `<tr data-act="wopen" data-id="${w.id}"><td${w.serial && w.serial !== i + 1 ? ` title="الرقم الأصلي ${esc(w.serial)}"` : ""}>${i + 1}</td><td dir="ltr">${esc(w.code)}</td><td><span title="${esc(HEALTH[health(w)][0])}">${HEALTH[health(w)][2]}</span> ${esc(w.name)}</td><td>${esc(dn(w.dept))}</td><td>${esc(w.profession)}</td><td>${hasText(w.chronic) ? esc(w.chronic) : "—"}</td></tr>`).join("")
     || `<tr><td colspan="6" class="empty">${can() ? "لا يوجد عمال في هذا القسم." : "سجّل الدخول لعرض العمال."}</td></tr>`;
   $("#count").textContent = `${r.length} ${t("workers")}`;
 }
@@ -1775,7 +1811,7 @@ const regHtml = () => `<div class="grid gap-2" dir="rtl"><div class="flex gap-2 
   <div class="regw overflow-auto max-h-[78vh]"><table class="rt"><thead><tr><th>مسلسل</th><th>كود</th><th>اسم</th><th>القسم</th><th>وظيفة</th><th>أنواع الأمراض</th><th>القائمة العاملة</th></tr></thead><tbody id="regB"></tbody></table></div></div>`;
 function renderReg() {                                  // Registered Workers table (live): every worker of this factory, whether or not shown in the working list
   const b = $("#regB"); if (!b) return; const q = ($("#regQ")?.value || "").trim().toLowerCase(), r = [...S.workers].sort(cmp.serial).filter(w => !q || `${w.name}`.toLowerCase().includes(q) || `${w.code}`.toLowerCase().includes(q));
-  b.innerHTML = r.map((w, i) => `<tr><td>${esc(w.serial || i + 1)}</td><td>${esc(w.code)}</td><td>${esc(w.name)}</td><td>${esc(dn(w.dept))}</td><td>${esc(w.profession)}</td><td>${hasText(w.chronic) ? esc(w.chronic) : "—"}</td>
+  b.innerHTML = r.map((w, i) => `<tr><td>${i + 1}</td><td>${esc(w.code)}</td><td>${esc(w.name)}</td><td>${esc(dn(w.dept))}</td><td>${esc(w.profession)}</td><td>${hasText(w.chronic) ? esc(w.chronic) : "—"}</td>
     <td class="whitespace-nowrap">${w.listed === false ? "غير مفعّل" : "مفعّل"} <button data-act="regTog" data-id="${w.id}" class="${sm} ${w.listed === false ? "bp" : ""}">${w.listed === false ? "تفعيل" : "إخفاء"}</button> <button data-act="edit" data-id="${w.id}" class="${sm}">تعديل</button> <button data-act="regDel" data-id="${w.id}" class="${sm} !text-red-700">حذف</button></td></tr>`).join("")
     || `<tr><td colspan="7" class="text-center text-slate-500 py-6">لا يوجد عمال مسجلين</td></tr>`; $("#regN").textContent = `${r.length} عامل`; }
 document.addEventListener("input", e => { if (e.target.id === "regQ") renderReg(); });
@@ -2051,8 +2087,9 @@ function vTabs() { const T = V.dev ? VT.dev : VT[V.role];
   $("#vTabs").classList.toggle("hidden", T.length < 2);   // single-tab roles (inspector) get the big + button instead of a search bar
   $("#vTitle").textContent = vFacName(V.fid) + (V.dev ? " · مطور المركبات" : V.role === "sup" ? " · مشرف" : ""); }
 const vMonLabel = (ym, full) => { const [y, m] = ym.split("-"), d = new Date(+y, +m - 1, 1); return d.toLocaleDateString("ar-EG", { month: "long" }) + (full || +y !== new Date().getFullYear() ? " " + y : ""); };
-const vMonthSel = (full, cls = "i w-full !mt-1 !py-3") => { const o = [], d = new Date(); d.setDate(1); for (let i = 0; i < 12; i++) { o.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")); d.setMonth(d.getMonth() - 1); } if (!o.includes(V.month)) o.push(V.month);
-  return `<select id="vMonth" class="${cls}" aria-label="شهر الفحص">${o.map(m => `<option value="${m}" ${m === V.month ? "selected" : ""}>${vMonLabel(m, full)}</option>`).join("")}</select>`; };
+const vYears = () => { const y = new Date().getFullYear(), s = new Set([+V.month.slice(0, 4)]); for (let i = y - 6; i <= y + 1; i++) s.add(i); return [...s].sort((p, q) => q - p); };   // any year stays reachable
+const vMonthSel = (full, cls = "i w-full !mt-1 !py-3") => { const y = V.month.slice(0, 4), m = V.month.slice(5, 7), pad = n => String(n).padStart(2, "0");
+  return `<div class="vmsel grid grid-cols-2 gap-2 min-w-[11rem]"><select id="vYr" class="${cls} min-w-0" aria-label="سنة الفحص">${vYears().map(n => `<option value="${n}" ${String(n) === y ? "selected" : ""}>${new Date(n, 0, 1).toLocaleDateString("ar-EG", { year: "numeric" })}</option>`).join("")}</select><select id="vMonth" class="${cls} min-w-0" aria-label="شهر الفحص">${Array.from({ length: 12 }, (_, i) => `<option value="${y}-${pad(i + 1)}" ${pad(i + 1) === m ? "selected" : ""}>${new Date(2000, i, 1).toLocaleDateString("ar-EG", { month: "long" })}</option>`).join("")}</select></div>`; };   // value stays YYYY-MM
 const vMotion = () => { const b = $("#vBody"); b.classList.remove("mv"); void b.offsetWidth; b.classList.add("mv"); clearTimeout(vMotion.t); vMotion.t = setTimeout(() => b.classList.remove("mv"), 800); };
 async function vShow(tab, force) {
   if (tab) V.tab = tab; V.home = false; vPlusUpd(); vSaveView(); vTabs(); vTick(); $("#vBody").innerHTML = `<p class="text-center text-slate-500 py-10" role="status">جارٍ التحميل…</p>`;
@@ -2091,7 +2128,7 @@ function vFormPage() {                                 // "فحص جديد" (lay
   const fld = (l, inner, req, cls = "") => `<label class="grid gap-2 content-start text-sm ${cls}"><span class="vmu">${l}${req ? ' <b class="text-red-500">*</b>' : ""}</span>${inner}</label>`, ro = k => v && v[k] ? "readonly" : "", now = new Date(), dd = String(now.getDate()).padStart(2, "0") + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + now.getFullYear();
   const title = (ic, t, c = "") => `<h3 class="vct">${vIc(ic, c)}<span>${t}</span></h3>`;
   $("#vBody").innerHTML = `<h2 class="text-2xl font-bold flex items-center gap-3">${vIc("clip", "w-8 h-8")}<span>فحص جديد</span></h2><form data-form="vsave" class="grid gap-4" novalidate>
-    <section class="vc">${title("cal", "بيانات الفحص")}<div class="grid grid-cols-2 gap-3">${fld("الشهر", vMonthSel(1, "vi vmon"))}${fld("تاريخ الفحص", `<input class="vi" readonly value="${dd}" dir="ltr">`)}</div></section>
+    <section class="vc">${title("cal", "بيانات الفحص")}<div class="grid grid-cols-2 gap-3">${fld("السنة / الشهر", vMonthSel(1, "vi vmon"))}${fld("تاريخ الفحص", `<input class="vi" readonly value="${dd}" dir="ltr">`)}</div>${d.carry ? `<p class="vmu text-xs mt-2">تم ترحيل البيانات الثابتة (اللوحة · المقاول · الخط · السائق · المشرف) من آخر فحص بتاريخ ${esc(d.carry)} — راجعها عند الحاجة ثم أكمل الفحص الفعلي.</p>` : ""}</section>
     <section class="vc grid gap-4">${title("bus", "بيانات السيارة")}
       <div class="grid grid-cols-2 gap-3">${fld("كود السيارة", `<input name="code" class="vi" dir="ltr" required ${v ? "readonly" : ""} value="${esc(d.code)}">`, 1)}</div>
       <div id="vFleetHint" class="flex flex-wrap items-center gap-2 text-xs"></div>
@@ -2104,16 +2141,19 @@ function vFormPage() {                                 // "فحص جديد" (lay
     <section class="vc grid gap-3">${title("bus", "السائق ومشرف السيارة (اختياري)")}
       <div class="grid grid-cols-2 gap-3">${fld("اسم السائق", `<input name="driverName" class="vi" inputmode="text" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(d.driverName)}">`)}${fld("رقم هاتف السائق", `<input name="driverPhone" class="vi" type="tel" inputmode="tel" dir="ltr" autocomplete="off" maxlength="15" placeholder="01XXXXXXXXX" value="${esc(d.driverPhone)}">`)}
         ${fld("اسم مشرف السيارة", `<input name="supName" class="vi" inputmode="text" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(d.supName)}">`)}${fld("رقم هاتف مشرف السيارة", `<input name="supPhone" class="vi" type="tel" inputmode="tel" dir="ltr" autocomplete="off" maxlength="15" placeholder="01XXXXXXXXX" value="${esc(d.supPhone)}">`)}</div></section>
-    <section class="vc">${title("chk", "بنود الفحص", "text-emerald-500")}<div class="vtb"><div class="vth"><span class="text-center">م</span><span>بند الفحص</span><span>النتيجة</span></div>${V.chk.map((c, i) => vRow(c, i, d)).join("")}</div></section>
+    <section id="vChkSec" style="scroll-margin-top:5rem" class="vc">${title("chk", "الفحص الفعلي — بنود الفحص", "text-emerald-500")}<div class="vtb"><div class="vth"><span class="text-center">م</span><span>بند الفحص</span><span>النتيجة</span></div>${V.chk.map((c, i) => vRow(c, i, d)).join("")}</div></section>
     <section class="vc">${title("pen", "ملاحظات عامة")}<textarea name="notes" rows="3" class="vi" placeholder="ملاحظات إضافية...">${esc(d.notes)}</textarea></section>
     <p class="err hidden text-sm text-red-500" role="alert"></p>${V.dev || V.role === "sup" ? "" : `<button id="vSaveBtn" class="vgo w-full !py-4 flex items-center justify-center gap-2">${vIc("sav", "w-6 h-6")}<span>حفظ</span></button>`}</form>`;
   vChips(); vFleetHint(); vTimer(); }
 const vPlusUpd = () => $("#vPlus")?.classList.toggle("hidden", !(V.home && V.role === "insp" && !V.dev));   // "+" only on the inspector's main screen
+async function vPrevInsp(v) {                           // most recent earlier inspection of this vehicle, across months AND years (falls back to the latest one if none is earlier)
+  if (!v) return null; try { const R = (await getDocs(query(vcol("inspections"), where("vehicleId", "==", v.id)))).docs.map(d => d.data()).filter(r => r.month && r.month !== V.month).sort((a, b) => b.month.localeCompare(a.month));
+    return R.find(r => r.month < V.month) || R[0] || null; } catch { return null; } }
 async function vOpenInsp(v, code) {
   if (V.dev || V.role === "sup") return;               // developer = edit/delete/disable/restore only · supervisor = read-only
-  [V.veh, V.con, V.ins] = await Promise.all([vget("vehicles"), vget("contractors"), vget("inspectors")]); await vFleetLoad(); const fm = vFleetFind(v ? vcode(v) : code), p = v?.plate || fm?.plate || "";
-  V.draft = { vid: v?.id || null, code: v ? v.code : code, linked: [], pending: [], plateL: vSpace(p), plateN: p.replace(/[^0-9٠-٩]/g, ""), type: v?.type || fm?.type || "", contractor: v?.contractor || fm?.contractor || "", route: v?.route || fm?.route || "", fleetId: fm?.id || null, fa: fm && !v ? { route: fm.route || "", type: fm.type || "", contractor: fm.contractor || "", plateL: vSpace(p), plateN: p.replace(/[^0-9٠-٩]/g, "") } : null, inspector: localStorage.getItem("vi.insp") || "", items: {}, notes: "", driverName: v?.driverName || "", driverPhone: v?.driverPhone || "", supName: v?.supName || "", supPhone: v?.supPhone || "", t0: Date.now() };
-  vDraftSave(); vFormPage(); $("#veh").scrollTo({ top: 0 }); }
+  [V.veh, V.con, V.ins] = await Promise.all([vget("vehicles"), vget("contractors"), vget("inspectors")]); await vFleetLoad(); const fm = vFleetFind(v ? vcode(v) : code), pv = await vPrevInsp(v), p = pv?.plate || v?.plate || fm?.plate || "";
+  V.draft = { vid: v?.id || null, code: v ? v.code : code, linked: [], pending: [], plateL: vSpace(p), plateN: p.replace(/[^0-9٠-٩]/g, ""), type: pv?.type || v?.type || fm?.type || "", contractor: pv?.contractor || v?.contractor || fm?.contractor || "", route: pv?.route || v?.route || fm?.route || "", carry: pv?.month || "", fleetId: fm?.id || null, fa: fm && !v ? { route: fm.route || "", type: fm.type || "", contractor: fm.contractor || "", plateL: vSpace(p), plateN: p.replace(/[^0-9٠-٩]/g, "") } : null, inspector: localStorage.getItem("vi.insp") || pv?.inspector || "", items: {}, notes: "", driverName: pv?.driverName || v?.driverName || "", driverPhone: pv?.driverPhone || v?.driverPhone || "", supName: pv?.supName || v?.supName || "", supPhone: pv?.supPhone || v?.supPhone || "", t0: Date.now() };
+  vDraftSave(); vFormPage(); const cs = $("#vChkSec"); if (V.draft.carry && cs) cs.scrollIntoView({ block: "start" }); else $("#veh").scrollTo({ top: 0 }); }   // carried-over details → land straight on الفحص الفعلي
 const vSetRow = f => `<div class="flex items-center gap-2"><input name="fn_${f.id}" value="${esc(f.ar)}" class="i !mt-0 grow" aria-label="اسم المصنع"><label class="text-xs flex items-center gap-1 whitespace-nowrap"><input type="checkbox" name="fd_${f.id}" ${f.off ? "checked" : ""}> متوقف</label></div>`;
 async function vRender(force) {
   const B = $("#vBody"), M = V.tab, CK = "ملاحظة: التقرير يعتمد على الشهر والمقاول المحددين في لوحة المتابعة.";
@@ -2121,7 +2161,7 @@ async function vRender(force) {
   if (M === "dash") { await vload(force); const anns = (await vget("announcements", force)).filter(a => a.active !== false && !vdis().includes(a.id));
     B.innerHTML = `${anns.map(a => `<div class="rounded-xl bg-amber-50 border border-amber-300 text-amber-900 p-3 flex gap-2 items-start"><span class="me-auto whitespace-pre-wrap">📢 ${esc(a.text)}</span><button data-act="vDis" data-id="${a.id}" class="b !py-0.5 text-xs">إخفاء</button></div>`).join("")}
       <div class="${VCARD} grid gap-3"><div class="flex flex-wrap gap-2 items-end">
-        <label class="text-xs font-semibold">الشهر${vMonthSel()}</label>
+        <label class="text-xs font-semibold">السنة / الشهر${vMonthSel()}</label>
         <label class="text-xs font-semibold">المقاول<select id="vCon" class="i !mt-0"><option value="">الكل</option>${V.con.filter(c => c.active !== false).map(c => `<option ${c.name === V.contractor ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
         <label class="text-xs font-semibold grow basis-[15rem]">بحث<input id="vQ" type="search" value="${esc(V.q)}" class="i !mt-0" placeholder="الكود / الاسم / اللوحة / المقاول"></label>
         <button data-act="vRefresh" class="b">↻ تحديث</button>${hbV("vrows")}</div><div id="vKpi"></div></div>
@@ -2129,15 +2169,15 @@ async function vRender(force) {
   else if (M === "insp") { [V.veh, V.chk, V.ins, V.con] = await Promise.all([vget("vehicles", force), vchk(force), vget("inspectors", force), vget("contractors", force)]); await vFleetLoad(force);
     V.draft ||= vDraftLoad(); if (V.draft?.vid && !vOf(V.draft)) V.draft = null; if (V.draft) return vFormPage();
     V.home = true;
-    B.innerHTML = `<div><label class="vmu text-sm" for="vMonth">شهر الفحص:</label>${vMonthSel()}</div>
+    B.innerHTML = `<div><label class="vmu text-sm" for="vMonth">سنة وشهر الفحص:</label>${vMonthSel()}</div>
       <form data-form="vlook" class="vc grid gap-4 text-center"><h2 class="vlt text-xl font-bold flex items-center justify-center gap-2"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${VIC.insp}"/></svg>فحص كود السيارة</h2>
         <input name="code" class="vcode w-full min-w-0" required autocomplete="off" dir="ltr" placeholder="أدخل الكود..." aria-label="كود المركبة"><div class="vlk"><button type="button" data-act="vLookS" class="vgo">✔ حالة الفحص</button><button type="button" data-act="vLookR" class="vgo alt">📄 تقرير الفحص</button></div><p class="vmu text-sm">يقبل أرقام عربية وإنجليزية</p></form><div id="vOut" class="grid gap-3"></div>${vFleetHtml()}`; vFleetPaint(); }
   else if (M === "rep") { await vload(force);
-    B.innerHTML = `<div class="${VCARD} grid gap-3"><label class="text-xs font-semibold">الشهر${vMonthSel()}</label><p class="text-sm text-slate-500">${CK} (${esc(V.month)}${V.contractor ? " · " + esc(V.contractor) : ""})</p>
+    B.innerHTML = `<div class="${VCARD} grid gap-3"><label class="text-xs font-semibold">السنة / الشهر${vMonthSel()}</label><p class="text-sm text-slate-500">${CK} (${esc(V.month)}${V.contractor ? " · " + esc(V.contractor) : ""})</p>
       <div class="grid sm:grid-cols-2 gap-2">${vFeat("pdf") ? `<button data-act="vRep" data-id="all" class="b">كل المركبات حسب المقاول</button><button data-act="vRep" data-id="bad" class="b">المركبات غير المطابقة</button><button data-act="vRep" data-id="no" class="b">لم تُفحص هذا الشهر</button><button data-act="vRep" data-id="sum" class="b">الملخص الشهري</button>` : ""}${vFeat("excel") ? `<button data-act="vXls" class="b">تصدير Excel</button>` : ""}</div>
       ${vFeat("pdf") ? `<div class="flex gap-2 items-end flex-wrap"><label class="text-xs font-semibold grow">التقرير المراد معاينته (حسب الشهر والمقاول المحددين، ولـ«المقاولين المحددين» أو «السجل» اختر أدناه)<select id="vPvK" class="i !mt-0"><option value="all">كل المركبات حسب المقاول</option><option value="bad">المركبات غير المطابقة</option><option value="no">لم تُفحص هذا الشهر</option><option value="sum">الملخص الشهري</option><option value="sel">تقرير المقاولين المحددين</option><option value="hist">سجل الفحوصات للسنة</option></select></label><button data-act="vPrev" class="b bp">👁 معاينة قبل الطباعة</button></div>` : ""}
       ${vFeat("pdf") ? `<div class="grid gap-2"><label class="text-xs font-semibold">مقاولون محددون (اضغط مطولًا/Ctrl لأكثر من واحد)<select id="vSel" multiple size="4" class="i">${V.con.filter(c => c.active !== false).map(c => `<option>${esc(c.name)}</option>`).join("")}</select></label><button data-act="vRep" data-id="sel" class="b">تقرير المقاولين المحددين</button></div>
-      <div class="flex gap-2 items-end"><label class="text-xs font-semibold">السنة<input id="vYear" type="number" inputmode="numeric" value="${new Date().getFullYear()}" class="i !mt-0 w-28"></label><button data-act="vRep" data-id="hist" class="b grow">سجل الفحوصات للسنة</button></div>` : ""}</div>`; }
+      <div class="flex gap-2 items-end"><label class="text-xs font-semibold">السنة<input id="vYear" type="number" inputmode="numeric" value="${V.month.slice(0, 4)}" class="i !mt-0 w-28"></label><button data-act="vRep" data-id="hist" class="b grow">سجل الفحوصات للسنة</button></div>` : ""}</div>`; }
   else if (M === "insps") { V.ins = await vget("inspectors", force);
     B.innerHTML = `<div class="${VCARD} grid gap-3"><form data-form="vins" class="flex gap-2"><input name="name" class="i !mt-0 grow" required inputmode="text" autocapitalize="words" autocomplete="off" placeholder="اسم المفتش"><button class="b bp">+ إضافة</button></form>
       <ul class="grid gap-1">${V.ins.map(c => `<li class="flex items-center gap-2 border-b border-slate-100 py-1"><span class="me-auto ${c.active === false ? "line-through text-slate-400" : ""}">${esc(c.name)}</span><button data-act="vInsTog" data-id="${c.id}" class="b !py-0.5 text-xs">${c.active === false ? "استعادة" : "تعطيل"}</button></li>`).join("") || "<li class=\"text-slate-500\">لا يوجد مفتشون (يمكن كتابة الاسم يدويًا وقت الفحص)</li>"}</ul></div>`; }
@@ -2164,7 +2204,8 @@ async function vRender(force) {
       <input name="newfac" class="i !mt-0" placeholder="اسم مصنع جديد (يظهر للمطور؛ دخول المفتشين يحتاج حساب Firebase له)">
       <h3 class="font-bold">المزايا</h3><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="f_excel" ${vFeat("excel") ? "checked" : ""}> تصدير Excel</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="f_pdf" ${vFeat("pdf") ? "checked" : ""}> تقارير PDF / طباعة</label>
       <h3 class="font-bold">لون مخصص للوحدة (اختياري)</h3><p class="text-xs vmu">النمط المختار فوق هو الأساس. اللون المخصص بيغطّي عليه في وحدة المركبات بس.</p>${rgbRow("vaccent", "لون الواجهة", vAccCustom() || base)}<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="vaccReset"> استخدام لون النمط المختار (إلغاء المخصص)</label><button class="b bp justify-self-start">حفظ الإعدادات</button></form>
-      <div class="${VCARD} grid gap-2"><h3 class="font-bold">التشخيص</h3><div id="vDiag" class="text-sm grid gap-1">${vDiagHtml()}</div><button data-act="vDiag" class="b justify-self-start">فحص الاتصال</button></div>`; } }
+      <div class="${VCARD} grid gap-2"><h3 class="font-bold">التشخيص</h3><div id="vDiag" class="text-sm grid gap-1">${vDiagHtml()}</div><button data-act="vDiag" class="b justify-self-start">فحص الاتصال</button></div>
+      <div class="${VCARD} grid gap-2"><h3 class="font-bold">فورمات سجل الفحوصات</h3><p class="text-xs vmu">حذف نهائي لسجلات الفحص (شهر / سنة / الكل) لهذا المصنع. لا يُنفَّذ شيء إلا بعد عرض عدد السجلات وكتابة كلمة التأكيد.</p><button data-act="vFormat" class="b justify-self-start !text-red-700">🧹 فورمات السجلات…</button></div>`; } }
 const vDiagHtml = () => { const n = s => V.veh.filter(v => vst(v) === s).length;
   return `<div>الحساب: <b dir="ltr">${esc(vAuth?.currentUser?.email || "—")}</b></div><div>المصنع: ${esc(vFacName(V.fid))} (<span dir="ltr">${esc(V.fid)}</span>)</div><div>المركبات: ${n("on")} فعّالة · ${n("off")} معطلة · ${n("hid")} مخفية · ${n("del")} محذوفة</div>
     <div>الكاش: ${Object.entries(VCACHE).map(([k, c]) => `${esc(k.replace(V.fid, ""))} (${Math.round((Date.now() - c.t) / 1e3)}ث)`).join("، ") || "فارغ"}</div>`; };
@@ -2247,7 +2288,7 @@ const xRows = s => { const R = [], f = (a, k) => (a[k] = 1, a); R.push(f([s.titl
 const dlX = (rows, file, sheet) => { const a = document.createElement("a"); a.href = URL.createObjectURL(xlsx(rows, sheet)); a.download = file + ".xlsx"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("تم تنزيل ملف Excel ✓", 1); };
 const vMeta = () => `المصنع: ${vFacName(V.fid)} · الشهر: ${V.month}${V.contractor ? " · المقاول: " + V.contractor : ""}`;
 const SNAP = {
-  workers: () => ({ title: $("#deptTitle").textContent, sheet: "العمال", parts: [{ head: WCOLS.map(([k, l]) => S.cfg.labels?.[k] || l), rows: vis().map((w, i) => [w.serial || i + 1, w.code, w.name, dn(w.dept), w.profession, hasText(w.chronic) ? w.chronic : "—"]) }] }),
+  workers: () => ({ title: $("#deptTitle").textContent, sheet: "العمال", parts: [{ head: WCOLS.map(([k, l]) => S.cfg.labels?.[k] || l), rows: vis().map((w, i) => [i + 1, w.code, w.name, dn(w.dept), w.profession, hasText(w.chronic) ? w.chronic : "—"]) }] }),
   reg: () => { const q = ($("#regQ")?.value || "").trim().toLowerCase(); return { title: "قائمة العمال المسجلين", sheet: "العمال المسجلين", parts: [{ head: ["مسلسل", "كود", "الاسم كامل", "القسم", "وظيفة", "أنواع الأمراض", "القائمة العاملة"],
     rows: [...S.workers].sort(cmp.serial).filter(w => !q || `${w.name}`.toLowerCase().includes(q) || `${w.code}`.toLowerCase().includes(q)).map((w, i) => [w.serial || i + 1, w.code, w.name, dn(w.dept), w.profession, hasText(w.chronic) ? w.chronic : "—", w.listed === false ? "غير مفعّل" : "مفعّل"]) }] }; },
   forms: () => { const flt = $("#hF")?.value; return { title: "النماذج المحفوظة", sheet: "نماذج السلامة", parts: [{ head: ["النموذج", "النوع", "التاريخ", "تاريخ الاستحقاق", "الحالة"],
@@ -2304,17 +2345,21 @@ const VACT = {
     const a = document.createElement("a"); a.href = URL.createObjectURL(xlsx(rows)); a.download = `vehicles-${V.fid}-${V.month}.xlsx`; a.click(); URL.revokeObjectURL(a.href); },
   vVeh: id => (V.dev || V.role === "sup") && vVehForm(V.veh.find(v => v.id === id)),
   async vTog(id) { if (!V.dev) return; const v = V.veh.find(x => x.id === id), on = vst(v) === "on"; await run("جارٍ الحفظ…", on ? "تم التعطيل ✓" : "تمت الاستعادة ✓", () => updateDoc(vdoc("vehicles", id), on ? { active: false } : { active: true, deleted: false, hidden: false })); vinv("vehicles"); vShow("dveh"); },
-  async vDel(id) { if (!V.dev) return; const v = V.veh.find(x => x.id === id); if (!(await confirmBox(`حذف المركبة ${vcode(v)}؟ (تُؤرشف ويمكن استعادتها، وسجل فحوصاتها يبقى)`))) return;
+  async vDel(id) { if (!V.dev) return; const v = V.veh.find(x => x.id === id); if (!(await confirmWord(`سيتم حذف (أرشفة) المركبة ${vcode(v)}.\nسجل فحوصاتها السابق (كل الشهور والسنوات) يبقى محفوظًا ويمكن استعادة المركبة لاحقًا.`, "حذف", "تأكيد الحذف"))) return;
     await run("جارٍ الحذف…", "تم الحذف (أرشفة) ✓", () => updateDoc(vdoc("vehicles", id), { deleted: true, active: false })); vinv("vehicles"); vShow("dveh"); },
   async vConTog(id) { const c = V.con.find(x => x.id === id); await run("جارٍ الحفظ…", "تم ✓", () => updateDoc(vdoc("contractors", id), { active: c.active === false })); vinv("contractors"); vShow("dcon"); },
   async vInsTog(id) { const c = V.ins.find(x => x.id === id); await run("جارٍ الحفظ…", "تم ✓", () => updateDoc(vdoc("inspectors", id), { active: c.active === false })); vinv("inspectors"); vShow("insps"); },
   async vMigrate() { const names = [...new Set(V.veh.map(v => (v.contractor || "").trim()).filter(Boolean))].filter(n => !V.con.some(c => vn(c.name) === vn(n)));
     await run("جارٍ الترحيل…", `تم ترحيل ${names.length} مقاول ✓`, () => Promise.all(names.map(name => addDoc(vcol("contractors"), { name, active: true, migrated: true })))); vinv("contractors"); vShow("dcon"); },
   async vNoteDone(id) { await updateDoc(doc(vDb, VP + "notifications", id), { done: true }); vShow("dnote"); },
-  async vNoteDel(id) { await run("جارٍ الحذف…", "تم حذف الإشعار ✓", () => deleteDoc(doc(vDb, VP + "notifications", id))); vShow("dnote"); },
-  async vNoteClear() { if (!(await confirmBox("حذف كل الإشعارات؟ لا يمكن التراجع."))) return; const sn = await getDocs(collection(vDb, VP + "notifications"));
+  async vNoteDel(id) { if (!(await confirmBox("حذف هذا الإشعار نهائيًا؟ لا يمكن التراجع.", "حذف"))) return; await run("جارٍ الحذف…", "تم حذف الإشعار ✓", () => deleteDoc(doc(vDb, VP + "notifications", id))); vShow("dnote"); },
+  async vNoteClear() { if (!(await confirmWord("سيتم حذف كل الإشعارات (طلبات التعديل وأكواد غير معروفة) نهائيًا.\nلا يمكن التراجع.", "حذف", "تأكيد الحذف"))) return; const sn = await getDocs(collection(vDb, VP + "notifications"));
     await run("جارٍ الحذف…", "تم حذف كل الإشعارات ✓", async () => { for (let i = 0; i < sn.docs.length; i += 400) { const b = writeBatch(vDb); sn.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); } }); vShow("dnote"); },
   async vAnnDel(id) { if (await confirmBox("حذف هذا الإعلان؟")) { await run("جارٍ الحذف…", "تم الحذف ✓", () => deleteDoc(vdoc("announcements", id))); vinv("announcements"); vShow("dann"); } },
+  vFormat() { if (!V.dev) return; openModal("فورمات سجل الفحوصات", `<form data-form="vfmt" dir="rtl" class="grid gap-3"><p class="text-sm">المصنع: <b>${esc(vFacName(V.fid))}</b></p>
+      <label class="text-sm font-semibold">النطاق<select name="scope" class="i"><option value="m">الشهر المحدد (${esc(vMonLabel(V.month, true))})</option><option value="y">سنة كاملة</option><option value="all">كل سجل الفحوصات</option></select></label>
+      <label class="text-sm font-semibold">السنة (لنطاق «سنة كاملة»)<select name="year" class="i">${vYears().map(n => `<option ${String(n) === V.month.slice(0, 4) ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <p class="text-xs text-amber-700">لن يُحذف شيء الآن: ستظهر لك رسالة بعدد السجلات المتأثرة وتطلب كلمة التأكيد.</p><button class="b !text-red-700">متابعة…</button></form>`); },
   async vDiag() { const t0 = performance.now(); try { await getDoc(doc(vDb, VP + "settings", "main")); $("#vDiag").innerHTML = vDiagHtml() + `<div class="text-emerald-700">✓ الاتصال سليم (${Math.round(performance.now() - t0)} م.ث)</div>`; }
     catch (e) { $("#vDiag").innerHTML = vDiagHtml() + `<div class="text-red-700">✗ فشل الاتصال (${esc(e.code || e.message)})</div>`; } }
 };
@@ -2334,11 +2379,12 @@ async function vLookup(mode) {                          // status check (right) 
   V.veh = await vget("vehicles"); await vFleetLoad(); let v = vFind(raw);
   if (!v) { V.veh = await vget("vehicles", true); await vFleetLoad(true); v = vFind(raw); }      // cache may be stale (vehicle added moments ago or from another device)
   const [ck, ins] = await Promise.allSettled([vchk(), vget("inspectors")]); if (ck.status === "fulfilled") V.chk = ck.value; if (ins.status === "fulfilled") V.ins = ins.value;
-  if (!v) { { const fm = vFleetFind(raw); if (fm) return out.innerHTML = vFleetNew(fm, raw); } let other = "";                              // exists in another factory? (only readable where the rules allow; failures are ignored)
+  if (!v) { { const fm = vFleetFind(raw); if (fm) { if (mode === "status" && !V.dev && V.role !== "sup") { out.innerHTML = ""; return vOpenInsp(null, fm.code); } return out.innerHTML = vFleetNew(fm, raw); } } let other = "";                              // exists in another factory? (only readable where the rules allow; failures are ignored)
     try { const hits = (await Promise.allSettled(vFacs().filter(x => x.id !== V.fid).map(async x => ({ id: x.id, rows: (await getDocs(collection(vdb(), VP + "factories", x.id, "vehicles"))).docs.map(d => d.data()) })))).filter(r => r.status === "fulfilled" && r.value.rows.some(x => vMatch(x, raw))).map(r => vFacName(r.value.id)); if (hits.length) other = `<p class="vmu text-sm">ملاحظة: الكود مسجّل في مصنع آخر (${esc(hits.join("، "))}) — اختر المصنع الصحيح.</p>`; } catch {}
     return out.innerHTML = `<div class="${VCARD} grid gap-2"><p class="text-red-500 font-semibold">الكود ${esc(raw)} غير مسجل في ${esc(vFacName(V.fid))}.</p>${other}<div class="flex flex-wrap gap-2"><button data-act="vAddVeh" data-id="${esc(raw)}" class="b bp">+ فحص مركبة جديدة (إضافة)</button><button data-act="vNotify" data-id="${esc(raw)}" class="b">إبلاغ المشرف</button></div></div>`; }
   if (vst(v) !== "on") return out.innerHTML = `<div class="${VCARD} text-amber-500">المركبة ${esc(vcode(v))} موجودة لكنها ${VS[vst(v)]}.</div>`;
-  const snap = await vInspOf(v), ml = vMonLabel(V.month, true), cd = esc(vcode(v)), fm0 = vFleetFind(vcode(v)) || vFleetFind(raw), fl = fm0 ? `<p class="vmu text-xs">${vFleetLine(fm0)}</p>` : "";
+  const snap = await vInspOf(v), ml = vMonLabel(V.month, true), cd = esc(vcode(v)), fm0 = vFleetFind(vcode(v)) || vFleetFind(raw), fl = (fm0 ? `<p class="vmu text-xs">${vFleetLine(fm0)}</p>` : "") + `<button data-act="vHist" data-id="${v.id}" class="b justify-self-center">🗂 سجل الفحوصات (كل الشهور والسنوات)</button>`;
+  if (mode === "status" && !snap && !V.dev && V.role !== "sup") { out.innerHTML = ""; return vOpenInsp(v); }   // registered, not yet inspected this month → open the real inspection form right away
   if (mode === "status") return out.innerHTML = snap
     ? `<div class="${VCARD} grid gap-2 text-center" role="status"><p class="text-emerald-500 font-bold text-lg">✓ تم فحص المركبة ${cd}</p><p class="vmu text-sm">في شهر ${esc(ml)}</p>${fl}<button data-act="vLookR" class="b justify-self-center">📄 عرض التقرير</button></div>`
     : `<div class="${VCARD} grid gap-2 text-center" role="status"><p class="text-amber-500 font-bold text-lg">✗ المركبة ${cd} مسجلة، لكنها لم تُفحص بعد</p><p class="vmu text-sm">لا يوجد فحص لها في شهر ${esc(ml)}</p>${fl}<button data-act="vStartInsp" data-id="${v.id}" class="vgo justify-self-center !px-6 !py-2">بدء الفحص</button></div>`;
@@ -2356,6 +2402,13 @@ const VFORMS = {
     try { await signInWithEmailAndPassword(vAuth, SUP_DEV, f.elements.pw.value); }
     catch (e) { btn.disabled = false; return vFail(f, vAuthMsg(e)); }
     V.role = "sup"; VCACHE = {}; V.draft = null; vDraftSave(); closeModal(); vShow(VT.sup[0][0]); }),
+  vfmt: guard(async f => { if (!V.dev) throw new Error("الفورمات لمطور المركبات فقط."); const sc = f.elements.scope.value, y = f.elements.year.value, C = vcol("inspections");
+    const lbl = sc === "all" ? "كل السجلات (كل الشهور والسنوات)" : sc === "y" ? `سنة ${y} كاملة` : `شهر ${vMonLabel(V.month, true)}`;
+    const sn = await getDocs(sc === "all" ? C : sc === "y" ? query(C, where("month", ">=", `${y}-01`), where("month", "<=", `${y}-12`)) : query(C, where("month", "==", V.month)));
+    if (!sn.size) { closeModal(); return toast("لا توجد سجلات فحص في هذا النطاق — لم يتم حذف شيء."); }
+    const ok = await confirmWord(`سيتم حذف ${sn.size} سجل فحص نهائيًا من «${vFacName(V.fid)}».\nالنطاق: ${lbl}\nلا يمكن التراجع عن هذا الإجراء.`, "فورمات", "تأكيد الفورمات");
+    if (!ok) return toast("تم الإلغاء — لم يتم حذف أي سجل.");
+    closeModal(); await run("جارٍ الفورمات…", `تم حذف ${sn.size} سجل ✓`, async () => { for (let i = 0; i < sn.docs.length; i += 400) { const b = writeBatch(vDb); sn.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); } }); vShow("dset"); }),
   vlook: guard(() => vLookup("status")),
   vsave: guard(async f => { if (V.dev || V.role === "sup") throw new Error(V.dev ? "مطور المركبات لا يضيف ولا يحفظ فحوصات. التعديل فقط." : "المشرف للمتابعة والتقارير فقط (قراءة)."); vSync(f); const d = V.draft; if (!d) return; const v = vOf(d), btn = f.querySelector("#vSaveBtn"), er = f.querySelector("p.err"), code = d.code.trim(), row = id => $(`[data-row="${id}"]`);
     const fail = (m, el) => { er.textContent = m; er.classList.remove("hidden"); (el || er).scrollIntoView({ block: "center", behavior: "smooth" }); };
@@ -2398,7 +2451,7 @@ const VFORMS = {
 };
 Object.assign(FORMS, VFORMS);
 document.addEventListener("change", e => { const t = e.target, fs = t.closest?.("[data-form=vsave]"); if (fs) vSync(fs); if (t.name === "plate" && t.closest?.("[data-form=vvehsave]")) t.value = vPlateFmt(t.value);
-  if (t.id === "vMonth" && t.value) { V.month = t.value; if (V.tab === "insp") { vSaveView(); const o = $("#vOut"); if (o) o.innerHTML = ""; } else vShow(); } if (t.id === "vCon") { V.contractor = t.value; vSaveView(); vPaint(); }
+  if ((t.id === "vMonth" || t.id === "vYr") && t.value) { if (t.id === "vYr") { V.month = t.value + "-" + V.month.slice(5, 7); document.querySelectorAll("#vMonth option").forEach(o => { o.value = t.value + "-" + o.value.slice(5, 7); }); } else V.month = t.value; if (V.tab === "insp") { vSaveView(); const o = $("#vOut"); if (o) o.innerHTML = ""; } else vShow(); } if (t.id === "vCon") { V.contractor = t.value; vSaveView(); vPaint(); }
   if (t.id === "vFac") { closeModal(); V.fid = t.value; VCACHE = {}; vLoadSet().then(() => vShow()); }
   if (t.id === "vRole") { closeModal(); const live = vAuth?.currentUser?.email === SUP_DEV;
     if (t.value === "sup" && !live) return vSupLogin();
@@ -2409,18 +2462,18 @@ document.addEventListener("input", e => { const f = e.target.closest?.("[data-fo
 /* ======================= قاعدة بيانات العربيات (Fleet Registry) =======================
    Vehicle MASTER data (route · main code · day/night shift codes · plate · contractor · type) in its own collection `fleet`, separate from `vehicles` (inspection master)
    and `inspections` (raw logs). Nothing is ever written into the inspection logs from here: the link is resolved at read time by code / shift code / plate. */
-const vFleetCodes = f => [f.code, f.dayCode, f.nightCode].filter(Boolean);
+const vFleetCodes = f => [f.code || f.dayCode, f.nightCode].filter(Boolean);   // day shift code = primary (stored as both code and dayCode), night shift code = optional second key of the SAME vehicle
 const vFleetOn = f => !f.deleted && f.active !== false;
 const vFleetFind = raw => { const q = new Set(vKeys(raw)); return q.size ? V.fleet.filter(vFleetOn).find(f => vFleetCodes(f).some(c => vKeys(c).some(k => q.has(k)))) || null : null; };
 const vFBlob = f => vn([f.route, f.code, f.dayCode, f.nightCode, f.plate, f.contractor, f.type].join(" ")) + " " + vn(f.plate).replace(/\s+/g, "");
 const vFleetList = () => V.fleet.filter(f => (V.dev || vFleetOn(f)) && (!V.fq || vFBlob(f).includes(vn(V.fq)))).sort((a, b) => (a.route || "").localeCompare(b.route || "", "ar") || (a.code || "").localeCompare(b.code || "", "ar", { numeric: true }));
 async function vFleetLoad(force) {                      // never lets a fleet read problem (e.g. rules not yet published) break the inspection screens
-  try { V.fleet = await vget("fleet", force); V.fleetErr = ""; } catch (e) { console.error(e); V.fleet = []; V.fleetErr = e.code || e.message || "error"; } return V.fleet; }
+  try { V.fleet = (await vget("fleet", force)).map(r => { const c = r.dayCode || r.code || ""; return { ...r, code: c, dayCode: c }; }); V.fleetErr = ""; } catch (e) { console.error(e); V.fleet = []; V.fleetErr = e.code || e.message || "error"; } return V.fleet; }
 const vFleetLine = m => [["الخط", m.route], ["اللوحة", m.plate], ["المقاول", m.contractor], ["النوع", m.type], ["نهاري", m.dayCode], ["ليلي", m.nightCode]].filter(x => x[1]).map(([l, v]) => `${l}: <b>${esc(v)}</b>`).join(" · ");
 const vFleetNew = (m, raw) => `<div class="${VCARD} grid gap-2 text-center" role="status"><p class="text-amber-500 font-bold">الكود ${esc(raw)} مسجّل في قاعدة العربيات ولم يُفحص بعد</p><p class="vmu text-xs">${vFleetLine(m)}</p>${V.dev || V.role === "sup" ? "" : `<button data-act="vAddVeh" data-id="${esc(m.code)}" class="vgo justify-self-center !px-6 !py-2">بدء الفحص</button>`}</div>`;
 const vFCard = f => { const on = vFleetOn(f), edit = V.dev || V.role === "sup", ps = f.plate ? `<bdi>${esc(f.plate)}</bdi>` : "—";
   return `<article class="vfc ${on ? "" : "off"} ${V.fnew?.has(f.id) ? "new" : ""}" data-fid="${f.id}" role="listitem"><h3 title="${esc(f.route)}">${esc(f.route || "—")}${on ? "" : `<span class="vfb">${f.deleted ? "محذوفة" : "معطلة"}</span>`}</h3>
-    <div class="vfk"><span class="m" dir="ltr" title="الكود">${esc(f.code)}</span>${f.dayCode ? `<span dir="ltr" title="كود الوردية النهارية">نهار ${esc(f.dayCode)}</span>` : ""}${f.nightCode ? `<span dir="ltr" title="كود الوردية الليلية">ليل ${esc(f.nightCode)}</span>` : ""}</div>
+    <div class="vfk"><span class="m" dir="ltr" title="كود الوردية النهارية">نهار ${esc(f.code)}</span>${f.nightCode ? `<span dir="ltr" title="كود الوردية الليلية">ليل ${esc(f.nightCode)}</span>` : ""}</div>
     <p class="vfm">${ps}${f.type ? ` · ${esc(f.type)}` : ""}</p><p class="vfm" title="${esc(f.contractor)}">${f.contractor ? `<b>${esc(f.contractor)}</b>` : "—"}</p>
     <div class="vfa">${edit ? `<button data-act="vFEdit" data-id="${f.id}">تعديل</button>` : `<button data-act="vFPick" data-id="${f.id}">اختيار</button><button class="p" data-act="vFStart" data-id="${f.id}">فحص</button><button data-act="vReq" data-id="${esc(f.code)}" title="طلب تعديل من المشرف">تعديل</button>`}</div></article>`; };
 function vFleetPaint(scrollNew) {
@@ -2435,15 +2488,15 @@ function vFRowH(n, r = {}, single) {
   const cons = V.con.filter(c => c.active !== false).map(c => c.name); if (r.contractor && !cons.includes(r.contractor)) cons.push(r.contractor);
   const p = r.plate || "", L = (l, i, c = "") => `<label class="grid gap-1 text-xs font-semibold content-start ${c}"><span>${l}</span>${i}</label>`, T = (k, x = "", ph = "") => `<input data-k="${k}" class="i !mt-0" autocomplete="off" placeholder="${ph}" value="${esc(r[k])}" ${x}>`;
   return `<div class="vfr grid gap-2" data-fr>${single ? "" : `<div class="flex items-center gap-2"><b class="me-auto text-sm" data-n>مركبة ${n}</b><button type="button" data-act="vFRowRm" class="b !py-0.5 text-xs !text-red-700">حذف الصف</button></div>`}
-    <div class="grid grid-cols-2 gap-2">${L('خط السير <b class="text-red-500">*</b>', T("route", 'list="vFRoutes" required', "الدائري / ميت بشار"), "col-span-2")}${L('الكود <b class="text-red-500">*</b>', T("code", 'dir="ltr" required'))}${L("كود الوردية النهارية", T("dayCode", 'dir="ltr"', "اختياري"))}${L("كود الوردية الليلية", T("nightCode", 'dir="ltr"', "اختياري"))}
+    <div class="grid grid-cols-2 gap-2">${L('خط السير <b class="text-red-500">*</b>', T("route", 'list="vFRoutes" required', "الدائري / ميت بشار"), "col-span-2")}${L('كود الوردية النهارية <b class="text-red-500">*</b>', T("dayCode", 'dir="ltr" inputmode="text" required', "مثال: 66"))}${L("كود الوردية الليلية <span class=\"font-normal\">(اختياري)</span>", T("nightCode", 'dir="ltr" inputmode="text"', "مثال: 67"))}
       ${L("لوحة السيارة", `<div class="flex items-center gap-1"><input data-k="plateL" class="i !mt-0 text-center" lang="ar" autocomplete="off" placeholder="ا ب ت" value="${esc(vSpace(p))}" aria-label="حروف اللوحة"><b>-</b><input data-k="plateN" class="i !mt-0 text-center" dir="ltr" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="٣٢١" value="${esc(p.replace(/[^0-9٠-٩]/g, ""))}" aria-label="أرقام اللوحة"></div>`, "col-span-2")}
       ${L("اسم المقاول", cons.length ? `<select data-k="contractor" class="i !mt-0"><option value="">-- اختر --</option>${cons.map(c => `<option ${c === r.contractor ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>` : T("contractor"))}${L("نوع السيارة", T("type", 'list="vFTypes"', "ميكروباص"))}</div></div>`; }
 const vFDl = () => `<datalist id="vFRoutes">${vFRoutes().map(t => `<option value="${esc(t)}">`).join("")}</datalist><datalist id="vFTypes">${vFTypes().map(t => `<option value="${esc(t)}">`).join("")}</datalist>`;
-const vFRead = r => { const g = k => (r.querySelector(`[data-k="${k}"]`)?.value || "").trim(), N = g("plateN").replace(/[^0-9٠-٩]/g, "");
-  return { route: g("route").slice(0, 60), code: g("code").slice(0, 30), dayCode: g("dayCode").slice(0, 30), nightCode: g("nightCode").slice(0, 30), plate: [vSpace(g("plateL")), N].filter(Boolean).join(" "), contractor: g("contractor").slice(0, 60), type: g("type").slice(0, 40) }; };
+const vFRead = r => { const g = k => (r.querySelector(`[data-k="${k}"]`)?.value || "").replace(/\s+/g, " ").trim(), day = g("dayCode").slice(0, 30), N = g("plateN").replace(/[^0-9٠-٩]/g, "");
+  return { route: g("route").slice(0, 60), code: day, dayCode: day, nightCode: g("nightCode").slice(0, 30), plate: [vSpace(g("plateL")), N].filter(Boolean).join(" "), contractor: g("contractor").slice(0, 60), type: g("type").slice(0, 40) }; };
 function vFCheck(rows, ignoreId) {                      // codes (main / day / night) must be unique across the whole fleet and inside the batch
   const seen = new Map(); V.fleet.filter(f => f.id !== ignoreId && !f.deleted).forEach(f => vFleetCodes(f).forEach(c => vKeys(c).forEach(k => seen.set(k, `${f.route} / ${f.code}`))));
-  rows.forEach((r, i) => { const w = rows.length > 1 ? `مركبة ${i + 1}: ` : ""; if (!r.route) throw new Error(w + "خط السير مطلوب."); if (!r.code) throw new Error(w + "الكود مطلوب."); const own = new Set();
+  rows.forEach((r, i) => { const w = rows.length > 1 ? `مركبة ${i + 1}: ` : ""; if (!r.route) throw new Error(w + "خط السير مطلوب."); if (!r.code) throw new Error(w + "كود الوردية النهارية مطلوب."); const own = new Set();
     vFleetCodes(r).forEach(c => vKeys(c).forEach(k => { if (own.has(k)) throw new Error(`${w}الكود ${c} مكرر داخل نفس المركبة.`); own.add(k); if (seen.has(k)) throw new Error(`${w}الكود ${c} مستخدم بالفعل (${seen.get(k)}).`); })); own.forEach(k => seen.set(k, `مركبة أخرى في هذه الدفعة`)); }); }
 const vFNums = () => { document.querySelectorAll("#vFRows [data-fr] [data-n]").forEach((e, i) => e.textContent = "مركبة " + (i + 1)); const b = $("#vFSaveN"); if (b) b.textContent = document.querySelectorAll("#vFRows [data-fr]").length; };
 function vFleetFill(f) {                                // new inspection: typing a main / day / night code auto-fills route · plate · contractor · type
@@ -2453,7 +2506,7 @@ function vFleetFill(f) {                                // new inspection: typin
   else if (!m && d.fleetId) { K.forEach(k => { if (d.fa && d[k] === d.fa[k]) { d[k] = ""; e[k].value = ""; } }); d.fleetId = null; d.fa = null; }
   vDraftSave(); vFleetHint(); }
 function vFleetHint() { const el = $("#vFleetHint"), d = V.draft; if (!el || !d) return; const m = d.fleetId ? V.fleet.find(f => f.id === d.fleetId) : null;
-  el.innerHTML = m ? `<span class="vchip">✓ مرتبطة بقاعدة العربيات · ${esc(m.route)}</span>${m.dayCode ? `<span class="vchip">نهاري: <b dir="ltr">${esc(m.dayCode)}</b></span>` : ""}${m.nightCode ? `<span class="vchip">ليلي: <b dir="ltr">${esc(m.nightCode)}</b></span>` : ""}` : ""; }
+  el.innerHTML = m ? `<span class="vchip">✓ مرتبطة بقاعدة العربيات</span><span class="vchip">الخط: <b>${esc(m.route)}</b></span><span class="vchip">نهاري: <b dir="ltr">${esc(m.code)}</b></span>${m.nightCode ? `<span class="vchip">ليلي: <b dir="ltr">${esc(m.nightCode)}</b></span>` : ""}${m.plate ? `<span class="vchip">اللوحة: <b>${esc(m.plate)}</b></span>` : ""}${m.contractor ? `<span class="vchip">المقاول: <b>${esc(m.contractor)}</b></span>` : ""}${m.type ? `<span class="vchip">النوع: <b>${esc(m.type)}</b></span>` : ""}` : ""; }
 
 const VACT2 = {
   vFAdd() { if (V.dev || V.role === "sup") return toast("إضافة المركبات من المفتشين فقط."); openModal("إضافة مركبات إلى قاعدة العربيات", `<form data-form="vfleetadd" dir="rtl" class="grid gap-3" novalidate>${vFDl()}<p class="text-xs">أضف مركبة أو أكثر في نفس الجلسة، وكل مركبة تظهر كارت مدمج تلقائيًا بعد الحفظ.</p><div id="vFRows" class="grid gap-3">${vFRowH(1)}</div>
@@ -2463,7 +2516,7 @@ const VACT2 = {
   vFEdit(id) { if (!(V.dev || V.role === "sup")) return toast("التعديل للمشرف أو المطور. استخدم طلب التعديل."); const f = V.fleet.find(x => x.id === id); if (!f) return;
     openModal("تعديل مركبة في قاعدة العربيات", `<form data-form="vfleetedit" dir="rtl" class="grid gap-3" novalidate>${vFDl()}<input type="hidden" name="id" value="${f.id}">${vFRowH(1, f, true)}${V.dev ? `<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="active" ${vFleetOn(f) ? "checked" : ""}> مركبة فعّالة</label>` : ""}
     <p class="err hidden text-sm text-red-700" role="alert"></p><button class="b bp">حفظ</button>${V.dev && !f.deleted ? `<button type="button" data-act="vFDel" data-id="${f.id}" class="b !text-red-700">حذف (أرشفة)</button>` : ""}</form>`); },
-  async vFDel(id) { if (!V.dev) return; const f = V.fleet.find(x => x.id === id); if (!f || !(await confirmBox(`حذف المركبة ${f.code} (${f.route}) من قاعدة العربيات؟ تُؤرشف ويمكن استعادتها.`))) return;
+  async vFDel(id) { if (!V.dev) return; const f = V.fleet.find(x => x.id === id); if (!f || !(await confirmWord(`سيتم حذف (أرشفة) المركبة ${f.code} (${f.route}) من قاعدة العربيات.\nتبقى محفوظة ويمكن استعادتها.`, "حذف", "تأكيد الحذف"))) return;
     await run("جارٍ الحذف…", "تم الحذف (أرشفة) ✓", () => updateDoc(vdoc("fleet", id), { deleted: true, active: false, updatedAt: serverTimestamp() })); vinv("fleet"); await vFleetLoad(true); closeModal(); vFleetPaint(); },
   async vFPick(id) { const f = V.fleet.find(x => x.id === id), i = document.querySelector("[data-form=vlook] [name=code]"); if (!f || !i) return; i.value = f.code; $("#veh").scrollTo({ top: 0, behavior: "smooth" }); await vLookup("status"); },
   async vFStart(id) { const f = V.fleet.find(x => x.id === id); if (!f || !vFleetOn(f)) return; V.veh = await vget("vehicles"); let v = vFind(f.code); if (!v) { V.veh = await vget("vehicles", true); v = vFind(f.code); }
@@ -2480,7 +2533,7 @@ Object.assign(FORMS, {
     const on = V.dev ? f.elements.active.checked : null, upd = { ...r, ...(on === null ? {} : on ? { active: true, deleted: false } : { active: false }), updatedAt: serverTimestamp() }; btn.disabled = true;
     try { await run("جارٍ الحفظ…", "تم الحفظ ✓", () => updateDoc(vdoc("fleet", id), upd)); } catch (e) { btn.disabled = false; throw e; } vinv("fleet"); await vFleetLoad(true); closeModal(); vFleetPaint(); })
 });
-SNAP.vfleet = () => ({ title: "قاعدة بيانات العربيات", sheet: "العربيات", meta: `المصنع: ${vFacName(V.fid)}`, parts: [{ head: ["خط السير", "الكود", "كود الوردية النهارية", "كود الوردية الليلية", "اللوحة", "المقاول", "نوع السيارة"], rows: vFleetList().filter(vFleetOn).map(f => [f.route, f.code, f.dayCode || "—", f.nightCode || "—", f.plate || "—", f.contractor || "—", f.type || "—"]) }] });
+SNAP.vfleet = () => ({ title: "قاعدة بيانات العربيات", sheet: "العربيات", meta: `المصنع: ${vFacName(V.fid)}`, parts: [{ head: ["خط السير", "كود الوردية النهارية", "كود الوردية الليلية", "اللوحة", "المقاول", "نوع السيارة"], rows: vFleetList().filter(vFleetOn).map(f => [f.route, f.code, f.nightCode || "—", f.plate || "—", f.contractor || "—", f.type || "—"]) }] });
 document.addEventListener("input", e => { const t = e.target, f = t.closest?.("[data-form=vsave]"); if (f && t.name === "code") vFleetFill(f); if (t.id === "vFQ") { V.fq = t.value; vFleetPaint(); } if (t.dataset?.k === "plateL") t.value = vSpace(t.value); });
 
 const upAuto = (btn, y) => { let t; return () => { btn.classList.toggle("hidden", y() < 300); btn.classList.add("show"); clearTimeout(t); t = setTimeout(() => btn.classList.remove("show"), 1800); }; };
