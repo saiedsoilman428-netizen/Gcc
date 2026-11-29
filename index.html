@@ -303,6 +303,9 @@ header.brand .hb{background:rgba(255,255,255,.14)}header.brand .hb:hover{backgro
 #veh .vfe{grid-column:1/-1;text-align:center;font-size:.85rem;color:var(--mu);padding:.8rem 0}
 #modal .vfr{border:1px solid rgba(128,128,128,.35);border-radius:14px;padding:.6rem;min-width:0}
 #modal .vfr select,#modal .vfr input{min-width:0;width:100%}
+#modal .vfr.bad{border-color:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.28)}
+#modal .vfr.warnrow{border-color:#d97706;box-shadow:0 0 0 2px rgba(217,119,6,.28)}
+#modal .err{white-space:pre-line;line-height:1.7;overflow-wrap:anywhere;border:1px solid #dc2626;border-radius:10px;padding:.5rem .7rem;background:rgba(220,38,38,.08);font-weight:600}
 </style>
 
 <style id="compact-pass">
@@ -1487,10 +1490,16 @@ const GK = "gcc.gkey", GH = "gcc.aihist"; let patches = [], appliedN = 0, pend =
 const tryJ = x => { try { return JSON.parse(x); } catch { return { explain: x }; } };
 const ALLOW_JS_PATCHES = false;                        // SECURITY: false = AI "js" patches from the database are never executed (CSS patches still apply). Set true only if Firestore rules limit settings/* writes to the developer.
 const runJs = js => { if (!ALLOW_JS_PATCHES) return console.warn("JS patch skipped (disabled for security)"); try { new Function(js)(); } catch (e) { console.error("patch", e); } };
+const cssSafe = c => {                                  // SECURITY: strip anything that can load / run external resources
+  const B = /@import[^;{}]*;?|(?:-webkit-)?image-set\s*\([^)]*\)|url\s*\([^)]*\)|expression\s*\([^)]*\)|behavior\s*:[^;}]*;?|-moz-binding\s*:[^;}]*;?/gi;
+  const loop = s => { let p; do { p = s; s = s.replace(B, ""); } while (s !== p); return s; };   // re-scan until stable ("uurl(x)rl(evil)")
+  const raw = String(c || "").replace(/\/\*[\s\S]*?\*\//g, "");
+  const dec = raw.replace(/\\([0-9a-f]{1,6})\s?/gi, (_, h) => String.fromCodePoint(Math.min(parseInt(h, 16), 0x10ffff) || 65533)).replace(/\\([^\n])/g, "$1");   // hex AND plain escapes (\75rl(, ur\l(, @i\mport)
+  const clean = loop(dec); return clean !== dec || loop(raw) !== raw ? clean : raw; };   // clean CSS stays byte-for-byte (keeps .sm\:flex, .\31 0)
 function applyPatches(p) {                              // CSS re-applied every time; each JS patch runs once per page load; a rollback reloads the page
   if (appliedN && p.length < appliedN) return location.reload();
   patches = p; let st = document.getElementById("aiCss"); if (!st) { st = document.createElement("style"); st.id = "aiCss"; document.head.append(st); }
-  st.textContent = p.map(x => x.css || "").join("\n"); p.slice(appliedN).forEach(x => x.js && runJs(x.js)); appliedN = p.length; }
+  st.textContent = p.map(x => cssSafe(x.css)).join("\n"); p.slice(appliedN).forEach(x => x.js && runJs(x.js)); appliedN = p.length; }
 const SYS = `You edit a single-page HSE worker-register web app (Tailwind classes; ids #app #side #deptNav #facNav #tiles #tbody; CSS variables --brand --accent --page --text). Reply ONLY with JSON {"explain":"short reply in the user's language","css":"CSS to append, or empty","js":"safe vanilla JS to run once, or empty"}. Prefer CSS. Never touch Firebase, passwords, storage, network or delete data.`;
 const AI_THINK = () => { const v = String(S.cfg.sys?.aiThink || "low").trim().toLowerCase(); return ["low", "medium", "high"].includes(v) ? v : "low"; };
 const AI_DEFAULT = "gemini-3.8-flash", aiModel = () => "models/" + String(S.cfg.sys?.aiModel || AI_DEFAULT).trim().replace(/^models\//, "");   // model name comes from System Settings, never hard-wired
@@ -1500,7 +1509,9 @@ const aiErr = (st, msg, m) => (st === 400 && /api key/i.test(msg)) || st === 401
 const aiBusy = on => { const b = $("#aiSendBtn"), q = $("#aiQ"); if (b) { b.disabled = on; b.classList.toggle("opacity-50", on); } if (q) q.disabled = on; };
 /* ---- Gemini client · isolated helper: Interactions API first, automatic generateContent fallback ----
    Only this block talks to Gemini. Key = localStorage / System Settings (never hardcoded). Base URL + model + thinking level come from System Settings (aiBase / aiModel / aiThink). */
-const GEM_BASE = () => String(S.cfg.sys?.aiBase || "https://generativelanguage.googleapis.com/v1beta").trim().replace(/\/+$/, "");
+const GEM_DEF = "https://generativelanguage.googleapis.com/v1beta";
+const GEM_BASE = () => { try { const u = new URL(String(S.cfg.sys?.aiBase || GEM_DEF).trim()); return u.protocol === "https:" && u.hostname === "generativelanguage.googleapis.com" && !u.username && !u.password && !u.port ? u.origin + u.pathname.replace(/\/+$/, "") : GEM_DEF; } catch { return GEM_DEF; } };   // SECURITY: the API key is only ever sent to Google's Gemini host
+const clearAiLocal = () => { try { localStorage.removeItem("gcc.gkey"); localStorage.removeItem("gcc.aihist"); } catch {} };   // no Gemini key / chat history left on the device after sign-out
 const GEM_THINK = v => { v = String(v ?? "").trim().toLowerCase(); return ["low", "medium", "high"].includes(v) ? v : "low"; };   // strictly low | medium | high — never "minimal"
 const GEM_FALLBACK_STATUS = [400, 404, 405, 422, 501];                                                                                // endpoint / schema errors → try generateContent
 const gemAuthErr = (st, msg) => (st === 400 && /api key/i.test(msg)) || st === 401 || st === 403;
@@ -1927,7 +1938,7 @@ const ACT = {
     $("#gres").classList.add("hidden"); $("#search").value = ""; S.q = ""; S.dept = w.dept || "All"; S.pexp = isPx(S.dept); S.view = w.dept ? "wlist" : "wdepts"; S.hf = "all";
     if (S.f !== i) { S.f = i; remember(); watch(); } else { remember(); renderAll(); }
     if (await askPw(w)) workerForm(w); },
-  logout: () => signOut(auth),
+  logout: () => { clearAiLocal(); return signOut(auth); },
   fac(i) { i = +i; setSide(false); if (S.dev || S.ok === i) { S.f = i; S.dept = "All"; S.view = "home"; S.hf = "all"; remember(); watch(); } else openModal(`Sign in — ${FACTORIES[i].en}`, loginForm(i)); },
   dept(d) { setSide(false); if (isPx(d)) S.pexp = true; go(d === "All" ? "wdepts" : "wlist", d); },
   pxTog: () => { S.pexp = !S.pexp; renderNav(); },
@@ -2462,18 +2473,19 @@ document.addEventListener("input", e => { const f = e.target.closest?.("[data-fo
 /* ======================= قاعدة بيانات العربيات (Fleet Registry) =======================
    Vehicle MASTER data (route · main code · day/night shift codes · plate · contractor · type) in its own collection `fleet`, separate from `vehicles` (inspection master)
    and `inspections` (raw logs). Nothing is ever written into the inspection logs from here: the link is resolved at read time by code / shift code / plate. */
-const vFleetCodes = f => [f.code || f.dayCode, f.nightCode].filter(Boolean);   // day shift code = primary (stored as both code and dayCode), night shift code = optional second key of the SAME vehicle
+const vFleetCodes = f => [f.dayCode, f.nightCode].filter(Boolean);   // day shift code = primary (stored as both code and dayCode), night shift code = optional second key of the SAME vehicle
 const vFleetOn = f => !f.deleted && f.active !== false;
 const vFleetFind = raw => { const q = new Set(vKeys(raw)); return q.size ? V.fleet.filter(vFleetOn).find(f => vFleetCodes(f).some(c => vKeys(c).some(k => q.has(k)))) || null : null; };
 const vFBlob = f => vn([f.route, f.code, f.dayCode, f.nightCode, f.plate, f.contractor, f.type].join(" ")) + " " + vn(f.plate).replace(/\s+/g, "");
 const vFleetList = () => V.fleet.filter(f => (V.dev || vFleetOn(f)) && (!V.fq || vFBlob(f).includes(vn(V.fq)))).sort((a, b) => (a.route || "").localeCompare(b.route || "", "ar") || (a.code || "").localeCompare(b.code || "", "ar", { numeric: true }));
+// night-only vehicles: dayCode empty, code = night code
 async function vFleetLoad(force) {                      // never lets a fleet read problem (e.g. rules not yet published) break the inspection screens
-  try { V.fleet = (await vget("fleet", force)).map(r => { const c = r.dayCode || r.code || ""; return { ...r, code: c, dayCode: c }; }); V.fleetErr = ""; } catch (e) { console.error(e); V.fleet = []; V.fleetErr = e.code || e.message || "error"; } return V.fleet; }
+  try { V.fleet = (await vget("fleet", force)).map(r => { const n = r.nightCode || "", d = r.dayCode || (r.code && r.code !== n ? r.code : ""); return { ...r, dayCode: d, nightCode: n, code: d || n }; }); V.fleetErr = ""; } catch (e) { console.error(e); V.fleet = []; V.fleetErr = e.code || e.message || "error"; } return V.fleet; }
 const vFleetLine = m => [["الخط", m.route], ["اللوحة", m.plate], ["المقاول", m.contractor], ["النوع", m.type], ["نهاري", m.dayCode], ["ليلي", m.nightCode]].filter(x => x[1]).map(([l, v]) => `${l}: <b>${esc(v)}</b>`).join(" · ");
 const vFleetNew = (m, raw) => `<div class="${VCARD} grid gap-2 text-center" role="status"><p class="text-amber-500 font-bold">الكود ${esc(raw)} مسجّل في قاعدة العربيات ولم يُفحص بعد</p><p class="vmu text-xs">${vFleetLine(m)}</p>${V.dev || V.role === "sup" ? "" : `<button data-act="vAddVeh" data-id="${esc(m.code)}" class="vgo justify-self-center !px-6 !py-2">بدء الفحص</button>`}</div>`;
 const vFCard = f => { const on = vFleetOn(f), edit = V.dev || V.role === "sup", ps = f.plate ? `<bdi>${esc(f.plate)}</bdi>` : "—";
   return `<article class="vfc ${on ? "" : "off"} ${V.fnew?.has(f.id) ? "new" : ""}" data-fid="${f.id}" role="listitem"><h3 title="${esc(f.route)}">${esc(f.route || "—")}${on ? "" : `<span class="vfb">${f.deleted ? "محذوفة" : "معطلة"}</span>`}</h3>
-    <div class="vfk"><span class="m" dir="ltr" title="كود الوردية النهارية">نهار ${esc(f.code)}</span>${f.nightCode ? `<span dir="ltr" title="كود الوردية الليلية">ليل ${esc(f.nightCode)}</span>` : ""}</div>
+    <div class="vfk">${f.dayCode ? `<span class="m" dir="ltr" title="كود الوردية النهارية">نهار ${esc(f.dayCode)}</span>` : ""}${f.nightCode ? `<span ${f.dayCode ? "" : 'class="m" '}dir="ltr" title="كود الوردية الليلية">ليل ${esc(f.nightCode)}</span>` : ""}</div>
     <p class="vfm">${ps}${f.type ? ` · ${esc(f.type)}` : ""}</p><p class="vfm" title="${esc(f.contractor)}">${f.contractor ? `<b>${esc(f.contractor)}</b>` : "—"}</p>
     <div class="vfa">${edit ? `<button data-act="vFEdit" data-id="${f.id}">تعديل</button>` : `<button data-act="vFPick" data-id="${f.id}">اختيار</button><button class="p" data-act="vFStart" data-id="${f.id}">فحص</button><button data-act="vReq" data-id="${esc(f.code)}" title="طلب تعديل من المشرف">تعديل</button>`}</div></article>`; };
 function vFleetPaint(scrollNew) {
@@ -2488,16 +2500,32 @@ function vFRowH(n, r = {}, single) {
   const cons = V.con.filter(c => c.active !== false).map(c => c.name); if (r.contractor && !cons.includes(r.contractor)) cons.push(r.contractor);
   const p = r.plate || "", L = (l, i, c = "") => `<label class="grid gap-1 text-xs font-semibold content-start ${c}"><span>${l}</span>${i}</label>`, T = (k, x = "", ph = "") => `<input data-k="${k}" class="i !mt-0" autocomplete="off" placeholder="${ph}" value="${esc(r[k])}" ${x}>`;
   return `<div class="vfr grid gap-2" data-fr>${single ? "" : `<div class="flex items-center gap-2"><b class="me-auto text-sm" data-n>مركبة ${n}</b><button type="button" data-act="vFRowRm" class="b !py-0.5 text-xs !text-red-700">حذف الصف</button></div>`}
-    <div class="grid grid-cols-2 gap-2">${L('خط السير <b class="text-red-500">*</b>', T("route", 'list="vFRoutes" required', "الدائري / ميت بشار"), "col-span-2")}${L('كود الوردية النهارية <b class="text-red-500">*</b>', T("dayCode", 'dir="ltr" inputmode="text" required', "مثال: 66"))}${L("كود الوردية الليلية <span class=\"font-normal\">(اختياري)</span>", T("nightCode", 'dir="ltr" inputmode="text"', "مثال: 67"))}
+    <div class="grid grid-cols-2 gap-2">${L('خط السير <b class="text-red-500">*</b>', T("route", 'list="vFRoutes" required', "الدائري / ميت بشار"), "col-span-2")}${L("كود الوردية النهارية", T("dayCode", 'dir="ltr" inputmode="text"', "مثال: 66"))}${L("كود الوردية الليلية", T("nightCode", 'dir="ltr" inputmode="text"', "مثال: 67"))}<p class="col-span-2 text-xs m-0">أدخل <b>كود وردية واحد على الأقل</b>: نهارية أو ليلية أو الاثنين (مركبة ليلية فقط مسموحة). يقبل الأرقام العربية والإنجليزية.</p>
       ${L("لوحة السيارة", `<div class="flex items-center gap-1"><input data-k="plateL" class="i !mt-0 text-center" lang="ar" autocomplete="off" placeholder="ا ب ت" value="${esc(vSpace(p))}" aria-label="حروف اللوحة"><b>-</b><input data-k="plateN" class="i !mt-0 text-center" dir="ltr" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="٣٢١" value="${esc(p.replace(/[^0-9٠-٩]/g, ""))}" aria-label="أرقام اللوحة"></div>`, "col-span-2")}
       ${L("اسم المقاول", cons.length ? `<select data-k="contractor" class="i !mt-0"><option value="">-- اختر --</option>${cons.map(c => `<option ${c === r.contractor ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>` : T("contractor"))}${L("نوع السيارة", T("type", 'list="vFTypes"', "ميكروباص"))}</div></div>`; }
 const vFDl = () => `<datalist id="vFRoutes">${vFRoutes().map(t => `<option value="${esc(t)}">`).join("")}</datalist><datalist id="vFTypes">${vFTypes().map(t => `<option value="${esc(t)}">`).join("")}</datalist>`;
-const vFRead = r => { const g = k => (r.querySelector(`[data-k="${k}"]`)?.value || "").replace(/\s+/g, " ").trim(), day = g("dayCode").slice(0, 30), N = g("plateN").replace(/[^0-9٠-٩]/g, "");
-  return { route: g("route").slice(0, 60), code: day, dayCode: day, nightCode: g("nightCode").slice(0, 30), plate: [vSpace(g("plateL")), N].filter(Boolean).join(" "), contractor: g("contractor").slice(0, 60), type: g("type").slice(0, 40) }; };
-function vFCheck(rows, ignoreId) {                      // codes (main / day / night) must be unique across the whole fleet and inside the batch
-  const seen = new Map(); V.fleet.filter(f => f.id !== ignoreId && !f.deleted).forEach(f => vFleetCodes(f).forEach(c => vKeys(c).forEach(k => seen.set(k, `${f.route} / ${f.code}`))));
-  rows.forEach((r, i) => { const w = rows.length > 1 ? `مركبة ${i + 1}: ` : ""; if (!r.route) throw new Error(w + "خط السير مطلوب."); if (!r.code) throw new Error(w + "كود الوردية النهارية مطلوب."); const own = new Set();
-    vFleetCodes(r).forEach(c => vKeys(c).forEach(k => { if (own.has(k)) throw new Error(`${w}الكود ${c} مكرر داخل نفس المركبة.`); own.add(k); if (seen.has(k)) throw new Error(`${w}الكود ${c} مستخدم بالفعل (${seen.get(k)}).`); })); own.forEach(k => seen.set(k, `مركبة أخرى في هذه الدفعة`)); }); }
+const vFRead = r => { const g = k => (r.querySelector(`[data-k="${k}"]`)?.value || "").replace(/\s+/g, " ").trim(), day = g("dayCode").slice(0, 30), night = g("nightCode").slice(0, 30), N = g("plateN").replace(/[^0-9٠-٩]/g, "");
+  return { route: g("route").slice(0, 60), code: day || night, dayCode: day, nightCode: night, plate: [vSpace(g("plateL")), N].filter(Boolean).join(" "), contractor: g("contractor").slice(0, 60), type: g("type").slice(0, 40) }; };
+const vPk = p => vn(p || "").replace(/[\s\-_.]/g, "");   // plate key: letters + digits, Arabic/English digits normalised
+function vFCheck(rows, ignoreId) {                      // → { errs: blocked (required / duplicate shift codes), warns: duplicate plate (allowed only after typed confirmation) }
+  const many = rows.length > 1, errs = [], warns = [], codes = new Map(), plates = new Map(), put = (m, k, v) => { if (k && !m.has(k)) m.set(k, v); };
+  V.fleet.filter(f => f.id !== ignoreId && !f.deleted).forEach(f => { const w = `مركبة خط «${f.route}»${vFleetOn(f) ? "" : " (معطلة)"}`;
+    [["النهارية", f.dayCode], ["الليلية", f.nightCode]].forEach(([k, c]) => vKeys(c).forEach(q => put(codes, q, { db: 1, k, w }))); put(plates, vPk(f.plate), { db: 1, w }); });
+  rows.forEach((r, i) => { const pre = many ? `مركبة ${i + 1}: ` : "", bad = m => errs.push({ i, msg: pre + m }), warn = m => warns.push({ i, msg: pre + m }), mine = new Set(), reg = [];
+    if (!r.route) bad("خط السير مطلوب.");
+    if (!r.dayCode && !r.nightCode) bad("أدخل كود وردية واحد على الأقل (نهارية أو ليلية أو الاثنين).");
+    if (r.dayCode && r.nightCode && vKeys(r.dayCode).some(q => vKeys(r.nightCode).includes(q))) bad("كود الوردية النهارية والليلية متطابقان؛ اتركهما مختلفين أو اترك أحدهما فارغًا.");
+    [["النهارية", r.dayCode], ["الليلية", r.nightCode]].forEach(([k, c]) => vKeys(c).forEach(q => { if (mine.has(q)) return; mine.add(q); const h = codes.get(q);
+      if (h) bad(`كود الوردية ${k} «${c}» ${h.db ? `مسجل بالفعل في قاعدة البيانات (ككود الوردية ${h.k}) — ${h.w}` : `مكرر مع مركبة ${h.j + 1} في هذه الدفعة (ككود الوردية ${h.k})`}.`); else reg.push([q, k]); }));
+    const pk = vPk(r.plate), hp = pk && plates.get(pk); if (hp) warn(`اللوحة «${r.plate}» ${hp.db ? `مسجلة بالفعل في قاعدة البيانات — ${hp.w}` : `مكررة مع مركبة ${hp.j + 1} في هذه الدفعة`}.`);
+    reg.forEach(([q, k]) => put(codes, q, { j: i, k })); put(plates, pk, { j: i }); });
+  return { errs, warns }; }
+const vFErr = (f, lines) => { const e = f.querySelector(".err"); if (!e) return toast(lines[0]); e.textContent = lines.join("\n"); e.classList.remove("hidden"); e.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+async function vFVerify(f, els, rows, ignoreId) {         // false = stop (nothing is saved); true = safe to write
+  els.forEach(e => e.classList.remove("bad", "warnrow")); f.querySelector(".err")?.classList.add("hidden"); const { errs, warns } = vFCheck(rows, ignoreId);
+  if (errs.length) { errs.forEach(x => els[x.i]?.classList.add("bad")); els[errs[0].i]?.scrollIntoView({ block: "center", behavior: "smooth" }); vFErr(f, ["⚠ لم يتم الحفظ — راجع التنبيهات:", ...errs.map(x => "• " + x.msg)]); return false; }
+  if (warns.length) { warns.forEach(x => els[x.i]?.classList.add("warnrow")); return await confirmWord(["⚠ تنبيه تكرار:", ...warns.map(x => "• " + x.msg), "", "قد تكون هذه عربية مكررة. المتابعة تنشئ سجلًا جديدًا بنفس اللوحة."].join("\n"), "تكرار", "إضافة رغم التكرار"); }
+  return true; }
 const vFNums = () => { document.querySelectorAll("#vFRows [data-fr] [data-n]").forEach((e, i) => e.textContent = "مركبة " + (i + 1)); const b = $("#vFSaveN"); if (b) b.textContent = document.querySelectorAll("#vFRows [data-fr]").length; };
 function vFleetFill(f) {                                // new inspection: typing a main / day / night code auto-fills route · plate · contractor · type
   const d = V.draft; if (!d || d.vid) return; const e = f.elements, m = vFleetFind(e.code.value), K = ["route", "type", "contractor", "plateL", "plateN"];
@@ -2506,7 +2534,7 @@ function vFleetFill(f) {                                // new inspection: typin
   else if (!m && d.fleetId) { K.forEach(k => { if (d.fa && d[k] === d.fa[k]) { d[k] = ""; e[k].value = ""; } }); d.fleetId = null; d.fa = null; }
   vDraftSave(); vFleetHint(); }
 function vFleetHint() { const el = $("#vFleetHint"), d = V.draft; if (!el || !d) return; const m = d.fleetId ? V.fleet.find(f => f.id === d.fleetId) : null;
-  el.innerHTML = m ? `<span class="vchip">✓ مرتبطة بقاعدة العربيات</span><span class="vchip">الخط: <b>${esc(m.route)}</b></span><span class="vchip">نهاري: <b dir="ltr">${esc(m.code)}</b></span>${m.nightCode ? `<span class="vchip">ليلي: <b dir="ltr">${esc(m.nightCode)}</b></span>` : ""}${m.plate ? `<span class="vchip">اللوحة: <b>${esc(m.plate)}</b></span>` : ""}${m.contractor ? `<span class="vchip">المقاول: <b>${esc(m.contractor)}</b></span>` : ""}${m.type ? `<span class="vchip">النوع: <b>${esc(m.type)}</b></span>` : ""}` : ""; }
+  el.innerHTML = m ? `<span class="vchip">✓ مرتبطة بقاعدة العربيات</span><span class="vchip">الخط: <b>${esc(m.route)}</b></span>${m.dayCode ? `<span class="vchip">نهاري: <b dir="ltr">${esc(m.dayCode)}</b></span>` : ""}${m.nightCode ? `<span class="vchip">ليلي: <b dir="ltr">${esc(m.nightCode)}</b></span>` : ""}${m.plate ? `<span class="vchip">اللوحة: <b>${esc(m.plate)}</b></span>` : ""}${m.contractor ? `<span class="vchip">المقاول: <b>${esc(m.contractor)}</b></span>` : ""}${m.type ? `<span class="vchip">النوع: <b>${esc(m.type)}</b></span>` : ""}` : ""; }
 
 const VACT2 = {
   vFAdd() { if (V.dev || V.role === "sup") return toast("إضافة المركبات من المفتشين فقط."); openModal("إضافة مركبات إلى قاعدة العربيات", `<form data-form="vfleetadd" dir="rtl" class="grid gap-3" novalidate>${vFDl()}<p class="text-xs">أضف مركبة أو أكثر في نفس الجلسة، وكل مركبة تظهر كارت مدمج تلقائيًا بعد الحفظ.</p><div id="vFRows" class="grid gap-3">${vFRowH(1)}</div>
@@ -2524,17 +2552,17 @@ const VACT2 = {
 };
 for (const k in VACT2) ACT[k] = guard(VACT2[k]);
 Object.assign(FORMS, {
-  vfleetadd: guard(async f => { if (V.dev || V.role === "sup") throw new Error("إضافة المركبات من المفتشين فقط."); const btn = f.querySelector("button:not([type])"), rows = [...f.querySelectorAll("[data-fr]")].map(vFRead).filter(r => Object.values(r).some(Boolean)); if (!rows.length) throw new Error("أضف مركبة واحدة على الأقل.");
-    await vFleetLoad(true); if (V.fleetErr) throw new Error("تعذّر الوصول لقاعدة العربيات. انشر قواعد Firestore لمجموعة fleet ثم أعد المحاولة."); vFCheck(rows); btn.disabled = true; const ids = [];
+  vfleetadd: guard(async f => { if (V.dev || V.role === "sup") throw new Error("إضافة المركبات من المفتشين فقط."); const btn = f.querySelector("button:not([type])"), pr = [...f.querySelectorAll("[data-fr]")].map(e => [e, vFRead(e)]).filter(([, r]) => Object.values(r).some(Boolean)), rows = pr.map(x => x[1]), els = pr.map(x => x[0]); if (!rows.length) return vFErr(f, ["أضف مركبة واحدة على الأقل (خط السير + كود وردية واحد على الأقل)."]);
+    await vFleetLoad(true); if (V.fleetErr) throw new Error("تعذّر الوصول لقاعدة العربيات. انشر قواعد Firestore لمجموعة fleet ثم أعد المحاولة."); if (!(await vFVerify(f, els, rows))) return; btn.disabled = true; const ids = [];
     try { await run("جارٍ الحفظ…", `تمت إضافة ${rows.length} مركبة ✓`, async () => { for (let i = 0; i < rows.length; i += 400) { const b = writeBatch(vdb()); rows.slice(i, i + 400).forEach(r => { const ref = doc(vcol("fleet")); ids.push(ref.id); b.set(ref, { ...r, factoryId: V.fid, active: true, createdBy: "inspector", createdAt: serverTimestamp() }); }); await b.commit(); } }); }
     catch (e) { btn.disabled = false; throw new Error(e.code === "permission-denied" ? "لا توجد صلاحية للكتابة في قاعدة العربيات. انشر قواعد Firestore المحدّثة لمجموعة fleet." : e.message); }
     vinv("fleet"); await vFleetLoad(true); V.fnew = new Set(ids); closeModal(); vFleetPaint(true); setTimeout(() => { V.fnew = null; vFleetPaint(); }, 5000); }),
-  vfleetedit: guard(async f => { if (!(V.dev || V.role === "sup")) throw new Error("التعديل للمشرف أو المطور فقط."); const id = f.elements.id.value, r = vFRead(f.querySelector("[data-fr]")), btn = f.querySelector("button:not([type])"); await vFleetLoad(true); vFCheck([r], id);
+  vfleetedit: guard(async f => { if (!(V.dev || V.role === "sup")) throw new Error("التعديل للمشرف أو المطور فقط."); const id = f.elements.id.value, r = vFRead(f.querySelector("[data-fr]")), btn = f.querySelector("button:not([type])"); await vFleetLoad(true); if (!(await vFVerify(f, [f.querySelector("[data-fr]")], [r], id))) return;
     const on = V.dev ? f.elements.active.checked : null, upd = { ...r, ...(on === null ? {} : on ? { active: true, deleted: false } : { active: false }), updatedAt: serverTimestamp() }; btn.disabled = true;
     try { await run("جارٍ الحفظ…", "تم الحفظ ✓", () => updateDoc(vdoc("fleet", id), upd)); } catch (e) { btn.disabled = false; throw e; } vinv("fleet"); await vFleetLoad(true); closeModal(); vFleetPaint(); })
 });
-SNAP.vfleet = () => ({ title: "قاعدة بيانات العربيات", sheet: "العربيات", meta: `المصنع: ${vFacName(V.fid)}`, parts: [{ head: ["خط السير", "كود الوردية النهارية", "كود الوردية الليلية", "اللوحة", "المقاول", "نوع السيارة"], rows: vFleetList().filter(vFleetOn).map(f => [f.route, f.code, f.nightCode || "—", f.plate || "—", f.contractor || "—", f.type || "—"]) }] });
-document.addEventListener("input", e => { const t = e.target, f = t.closest?.("[data-form=vsave]"); if (f && t.name === "code") vFleetFill(f); if (t.id === "vFQ") { V.fq = t.value; vFleetPaint(); } if (t.dataset?.k === "plateL") t.value = vSpace(t.value); });
+SNAP.vfleet = () => ({ title: "قاعدة بيانات العربيات", sheet: "العربيات", meta: `المصنع: ${vFacName(V.fid)}`, parts: [{ head: ["خط السير", "كود الوردية النهارية", "كود الوردية الليلية", "اللوحة", "المقاول", "نوع السيارة"], rows: vFleetList().filter(vFleetOn).map(f => [f.route, f.dayCode || "—", f.nightCode || "—", f.plate || "—", f.contractor || "—", f.type || "—"]) }] });
+document.addEventListener("input", e => { const t = e.target, f = t.closest?.("[data-form=vsave]"); if (f && t.name === "code") vFleetFill(f); if (t.id === "vFQ") { V.fq = t.value; vFleetPaint(); } if (t.dataset?.k === "plateL") t.value = vSpace(t.value); t.closest?.(".vfr")?.classList.remove("bad", "warnrow"); });
 
 const upAuto = (btn, y) => { let t; return () => { btn.classList.toggle("hidden", y() < 300); btn.classList.add("show"); clearTimeout(t); t = setTimeout(() => btn.classList.remove("show"), 1800); }; };
 window.addEventListener("scroll", upAuto($("#upBtn"), () => scrollY), { passive: true });
@@ -2550,7 +2578,7 @@ applyUi(); applyDark(); applyLang();                   // applyLang also renders
 onAuthStateChanged(auth, u => {                         // Firebase decides who is signed in; the factory session survives refresh, developer mode never does
   const mail = (u?.email || "").toLowerCase(), i = FACTORIES.findIndex(f => mail === em(f.id)), isDev = mail === DEV_EMAIL;
   if (u && ((!isDev && i < 0) || (isDev && !manualDev))) return signOut(auth);
-  subSettings(!!u); if (!u) { manualDev = false; return leave(); }
+  subSettings(!!u); if (!u) { manualDev = false; clearAiLocal(); return leave(); }
   start(isDev ? null : i, isDev); if (isDev) cleanupLegacy(); });
 </script>
 </body>
