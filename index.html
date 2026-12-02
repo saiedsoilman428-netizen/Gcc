@@ -62,6 +62,38 @@
   #printArea td,#printArea th{border:1px solid #444!important;padding:4px 6px;text-align:right;vertical-align:middle;background:#fff!important;overflow-wrap:anywhere}#printArea th{background:#e5e7eb!important;font-weight:700}
   #printArea button,#printArea input,#printArea select,#printArea textarea,#printArea [data-act]{display:none!important}
   .hbar{display:inline-flex;gap:.4rem;flex-wrap:wrap;align-items:center}.hbar .b{white-space:nowrap}
+
+/* ===== paper-plane send button (vehicle edit requests / notes to supervisor) — theme vars only, logical props, no assets ===== */
+.vsend{--vs-a:var(--accent,var(--accent-t,#0284c7));--vs-b:var(--accent-2,var(--vs-a));--vs-g:var(--accent-glow,rgb(2 132 199 / .45));--vs-dir:1;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.55rem;overflow:hidden;isolation:isolate;box-sizing:border-box;max-inline-size:100%;min-block-size:2.75rem;padding-inline:1.1rem;text-align:center;font-weight:700;cursor:pointer;color:var(--accent-contrast,#fff)!important;border-color:transparent!important;background:linear-gradient(135deg,var(--vs-a),var(--vs-b))!important;box-shadow:0 6px 18px -8px var(--vs-g);transition:box-shadow .25s,filter .25s}
+.dark .vsend,.vsend.bp{background:linear-gradient(135deg,var(--vs-a),var(--vs-b))!important;color:var(--accent-contrast,#fff)!important}
+[dir="rtl"] .vsend{--vs-dir:-1}
+.vsend:hover{box-shadow:0 8px 22px -6px var(--vs-g)}.vsend:focus-visible{outline:3px solid var(--accent-ring,var(--vs-a));outline-offset:2px}
+.vsend:disabled{cursor:progress;opacity:1}
+.vsend .vs-ic{position:relative;display:inline-grid;place-items:center;flex:none;inline-size:1.3rem;block-size:1.3rem}
+.vsend .vs-ic svg{inline-size:100%;block-size:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vsend .vs-p{transform:scaleX(var(--vs-dir))}
+.vsend .vs-c{display:none}
+.vsend .vs-ic::before{content:"";position:absolute;inset-inline-end:100%;inset-block-start:55%;inline-size:1.5rem;block-size:2px;border-radius:2px;opacity:0;background:linear-gradient(to right,transparent,currentColor)}
+[dir="rtl"] .vsend .vs-ic::before{background:linear-gradient(to left,transparent,currentColor)}
+.vsend .vs-tx{min-inline-size:0;overflow-wrap:anywhere}
+.vsend[data-s="sending"] .vs-ic{animation:vsFly 1s ease-in infinite}
+.vsend[data-s="sending"] .vs-ic::before{opacity:.7}
+.vsend[data-s="done"] .vs-p,.vsend[data-s="error"] .vs-c{display:none}
+.vsend[data-s="done"] .vs-c{display:block;animation:vsPop .35s cubic-bezier(.2,1.4,.4,1)}
+.vsend[data-s="error"]{background:#b91c1c!important;color:#fff!important}
+.vsend[data-s="error"] .vs-p{display:block}
+@keyframes vsFly{0%{transform:translate(0,0) scale(1);opacity:1}45%{transform:translate(calc(var(--vs-dir)*1.7rem),-.6rem) scale(.9);opacity:1}70%{transform:translate(calc(var(--vs-dir)*4.5rem),-1.5rem) scale(.6);opacity:0}71%{transform:translate(calc(var(--vs-dir)*-2.5rem),.9rem) scale(.6);opacity:0}100%{transform:translate(0,0) scale(1);opacity:1}}
+@keyframes vsPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.vsend,.vsend *{animation:none!important;transition:none!important}.vsend .vs-ic::before{display:none}.vsend[data-s="sending"] .vs-p{opacity:.6}}
+
+/* ===== gulp / letter-swallowing trash-can delete animation (overlay ghost: never touches the real button or the delete logic) ===== */
+.gulp{position:fixed;z-index:95;display:flex;align-items:center;justify-content:center;gap:.3em;box-sizing:border-box;margin:0;padding-block:0;padding-inline:.35em;overflow:hidden;pointer-events:none;white-space:nowrap;line-height:1;color:var(--accent-contrast,#fff);background:linear-gradient(135deg,var(--accent,var(--accent-t,#0284c7)),var(--accent-2,var(--accent,var(--accent-t,#0284c7))));box-shadow:0 0 0 2px var(--accent-glow,rgb(2 132 199 / .45)),0 6px 18px -4px var(--accent-glow,rgb(2 132 199 / .45));transition:opacity .16s}
+.gulp .gl-tx{display:flex;min-inline-size:0;white-space:pre}
+.gulp .gl-c{display:inline-block;will-change:transform,opacity}
+.gulp .gl-bin{flex:none;inline-size:1.2em;block-size:1.2em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.gulp .gl-lid{transform-box:fill-box;transform-origin:50% 100%}
+.gulp.gl-rm .gl-tx{display:none}
+@media (prefers-reduced-motion:reduce){.gulp{transition:none}.gulp .gl-tx{display:none}}
 </style>
 <style>
 /* vehicle button: hazard/headlight flash → realistic drift out to the right with tire skid marks, smoke and exhaust; drives back in when the module closes */
@@ -796,6 +828,72 @@ html.dark #mBox table.pt td .n::after{box-shadow:0 0 5px rgb(var(--g-lt,94 234 2
 #mBody .regw td:nth-child(6){white-space:normal!important}
 .regw td:nth-child(7),.regw th:nth-child(7){white-space:nowrap!important;min-width:6.5rem;max-width:none}
 </style>
+<style id="sp-nav">
+/* unified sliding-pill active indicator (initSlidingTabs): one absolutely positioned <i.sp> per nav, moved with transform/width/height only.
+   Items keep their handlers; the pill sits BEHIND the labels (z-index:-1 inside an isolated stacking context) so contrast is unchanged. Physical left:0 + translate3d is RTL-safe (offsets are measured from the container's padding edge). */
+.sliding-nav{position:relative;isolation:isolate}
+.sliding-nav>.sp{position:absolute;left:0;top:0;right:auto;width:0;height:0;margin:0;padding:0;border:0;pointer-events:none;z-index:-1;border-radius:var(--sp-r,12px);background:var(--sp-bg,rgb(var(--g-ac,13 148 136)));box-shadow:var(--sp-glow,0 4px 14px rgb(var(--g-ac,13 148 136) / .4));transform:translate3d(0,0,0);will-change:transform,width,height;transition:transform .45s var(--sp-e,cubic-bezier(.22,1,.36,1)),width .45s var(--sp-e,cubic-bezier(.22,1,.36,1)),height .45s var(--sp-e,cubic-bezier(.22,1,.36,1)),opacity .2s}
+.sliding-nav>.sp.nt{transition:none}
+.sliding-nav>.sp.off{opacity:0}
+/* sidebar: factories (floating track + accent pill) */
+#facNav.sliding-nav{padding:.25rem;border-radius:1.9rem;background:color-mix(in srgb,currentColor 7%,transparent);--sp-r:999px;--sp-bg:var(--accent,rgb(var(--g-ac,13 148 136)));--sp-glow:0 4px 14px color-mix(in srgb,var(--accent,#0d9488) 45%,transparent)}
+#facNav.sliding-nav button{background:transparent!important}
+#facNav.sliding-nav button:hover:not(.bp){background:color-mix(in srgb,currentColor 8%,transparent)!important}
+#facNav.sliding-nav button.bp{color:#fff!important;box-shadow:none!important;filter:none}
+/* sidebar: departments + production sub-sections */
+#deptNav.sliding-nav{--sp-r:.6rem;--sp-bg:rgb(var(--g-ac,13 148 136) / .16);--sp-glow:inset 0 0 0 1px rgb(var(--g-ac,13 148 136) / .45),0 4px 14px rgb(var(--g-ac,13 148 136) / .22)}
+#deptNav.sliding-nav button.bg-sky-100{background:transparent!important;color:var(--g-tx,inherit)!important;font-weight:700}
+/* quick filters */
+#hfBar.sliding-nav{--sp-r:999px}
+#hfBar.sliding-nav .hfp{background:transparent}
+#hfBar.sliding-nav .hfp.on{background:transparent;border-color:transparent;color:#fff}
+/* vehicle inspection bottom tabs */
+#veh .vnav.sliding-nav{--sp-r:14px;--sp-bg:rgb(var(--g-lt) / .16);--sp-glow:0 0 14px rgb(var(--g-lt) / .38)}
+#veh.vlight .vnav.sliding-nav{--sp-bg:rgb(var(--g-ad) / .12);--sp-glow:0 0 12px rgb(var(--g-ad) / .28)}
+#veh .vnav.sliding-nav .vni.on{background:transparent}
+#veh .vdock .vnav.sliding-nav{position:relative}
+/* law-calculator mode switch (modal) */
+#mBox .lwt.sliding-nav{--sp-r:10px}
+#mBox .lwt.sliding-nav button[aria-pressed=true]{background:transparent;color:#fff}
+</style>
+<style id="lg-glass">
+/* login: glassmorphic card whose glow / focus ring / pill button follow the ACTIVE theme (--accent, --accent-2, --accent-glow, --accent-contrast, --accent-ring set by applyTheme → harmonize). Logical properties only; overflow clipped so glows never create a horizontal scrollbar. */
+#login{position:relative;overflow:hidden;isolation:isolate;color:var(--g-tx,#0b2a2a);--accent:var(--accent-t,rgb(var(--g-ac,13 148 136)))}
+#login::before{content:"";position:absolute;inset-inline:-10%;inset-block-start:-18%;height:62%;z-index:-1;pointer-events:none;background:radial-gradient(55% 70% at 50% 0%,var(--accent-glow,rgb(var(--g-ac,13 148 136) / .4)),transparent 72%)}
+#login::after{content:"";position:absolute;inset-inline:0;inset-block-end:-25%;height:55%;z-index:-1;pointer-events:none;background:radial-gradient(50% 60% at 78% 100%,color-mix(in srgb,var(--accent-2,var(--accent)) 38%,transparent),transparent 70%)}
+#login>.lgcard,#login .lg-f,#login .lg-go,#login .lg-form{box-sizing:border-box}
+#login>.lgcard{width:100%;max-width:min(100%,26rem);padding:1.4rem 1.25rem 1.2rem;border-radius:28px;display:grid;gap:1.1rem;min-width:0;background:color-mix(in srgb,var(--g-sf,#fff) 78%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,var(--accent-ring,var(--accent)) 38%,transparent);box-shadow:0 24px 70px -24px var(--accent-glow,rgb(0 0 0 / .3)),inset 0 1px 0 rgb(255 255 255 / .28)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#login>.lgcard{background:var(--g-sf,#fff)}}
+#login .lg-top{display:flex;align-items:center;gap:.75rem;min-width:0}
+#login .lg-top h1{margin:0;font-size:1.15rem;font-weight:800;line-height:1.3}
+#login .lg-top p{margin:0;font-size:.75rem;color:var(--g-mu,#47635f)}
+#login .lg-form{display:grid;gap:.55rem;min-width:0}
+#login .lg-l{font-size:.8rem;font-weight:700;color:var(--g-mu,#47635f)}
+#login .lg-sel,#login .lg-pw{position:relative;min-width:0}
+#login .lg-f{width:100%;min-height:3.1rem;margin:0;padding:.6rem 1rem;border-radius:16px;border:1.5px solid var(--g-bd,#b4cdca);background:color-mix(in srgb,var(--g-fl,#fff) 82%,transparent);color:var(--g-tx,#0b2a2a);font:inherit;font-size:1rem;-webkit-appearance:none;appearance:none;text-align:start;text-overflow:ellipsis}
+#login .lg-sel .lg-f{padding-inline-end:2.6rem}
+#login .lg-sel::after{content:"▾";position:absolute;inset-inline-end:1rem;inset-block:0;display:grid;place-items:center;color:var(--accent-ring,var(--accent));pointer-events:none}
+#login .lg-pw .lg-f{padding-inline-end:3.1rem}
+#login .lg-f::placeholder{color:var(--g-mu,#47635f);opacity:.8}
+#login .lg-f:focus-visible{outline:none;border-color:var(--accent-ring,var(--accent));box-shadow:0 0 0 4px color-mix(in srgb,var(--accent-ring,var(--accent)) 32%,transparent),0 0 18px -2px var(--accent-glow,transparent)}
+#login select.lg-f option,#login select.lg-f optgroup{background:var(--g-sf,#fff);color:var(--g-tx,#0b2a2a)}
+#login .lg-eye{position:absolute;inset-inline-end:.4rem;inset-block:0;margin-block:auto;width:2.4rem;height:2.4rem;display:grid;place-items:center;padding:0;border:0;border-radius:999px;background:transparent;color:var(--g-mu,#47635f);cursor:pointer}
+#login .lg-eye:hover{color:var(--accent-ring,var(--accent))}
+#login .lg-eye:focus-visible{outline:2px solid var(--accent-ring,var(--accent));outline-offset:2px}
+#login .lg-eye svg{width:1.3rem;height:1.3rem}
+#login .lg-eye .eoff{display:none}#login .lg-eye[aria-pressed=true] .eon{display:none}#login .lg-eye[aria-pressed=true] .eoff{display:block}
+#login .lg-r{display:flex;align-items:center;gap:.5rem;font-size:.85rem;cursor:pointer;margin-block:.15rem .35rem}
+#login .lg-r input{width:1.15rem;height:1.15rem;margin:0;flex:none;accent-color:var(--accent-ring,var(--accent))}
+#login .lg-go{width:100%;min-height:3.1rem;padding:.6rem 1rem;border:0;border-radius:999px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;color:var(--accent-contrast,#fff);background:linear-gradient(135deg,var(--accent),var(--accent-2,var(--accent)));box-shadow:0 12px 30px -10px var(--accent-glow,rgb(0 0 0 / .35)),inset 0 1px 0 rgb(255 255 255 / .28);transition:transform .15s,filter .2s}
+#login .lg-go:hover{filter:brightness(1.08)}#login .lg-go:active{transform:scale(.98)}
+#login .lg-go:focus-visible{outline:3px solid var(--accent-ring,var(--accent));outline-offset:3px}
+#login .lg-go:disabled{opacity:.6;cursor:progress}
+#login .lg-form .err{margin:0;padding:.5rem .75rem;border-radius:12px;font-size:.85rem;font-weight:600;overflow-wrap:anywhere;color:var(--g-bad,#b91c1c);background:color-mix(in srgb,var(--g-bad,#b91c1c) 12%,transparent);border:1px solid color-mix(in srgb,var(--g-bad,#b91c1c) 40%,transparent)}
+#login .lg-form .err.hidden{display:none}
+#login #fbStatus{margin:0}
+</style>
+
+
 
 </head>
 <body class="bg-slate-100 text-slate-800">
@@ -826,15 +924,20 @@ html.dark #mBox table.pt td .n::after{box-shadow:0 0 5px rgb(var(--g-lt,94 234 2
 </script>
 
 <!-- ================= LOGIN ================= -->
-<main id="login" class="min-h-screen grid place-items-center p-4">
-  <div class="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden">
-    <div class="brand bg-slate-800 text-white p-5 flex items-center gap-3"><span class="logo shrink-0" data-s="44"></span>
-      <div><h1 class="text-lg font-bold">مجمع البوتاجاز</h1><p class="text-xs text-slate-300">Gas Cooker Complex — HSE</p></div></div>
-    <div class="p-5 grid gap-4">
-      <div id="sel" class="grid gap-3"><h2 class="text-sm font-semibold text-slate-500">Select your factory</h2><div id="facCards" class="grid grid-cols-2 gap-3"></div></div>
-      <div id="lf" class="hidden grid gap-3"></div>
-      <p id="fbStatus" class="text-xs text-center text-slate-500">Checking Firebase connection…</p>
-    </div>
+<main id="login" class="min-h-screen grid place-items-center p-4" dir="rtl" lang="ar">
+  <div class="lgcard" role="group" aria-labelledby="lgT">
+    <div class="lg-top"><span class="logo shrink-0" data-s="48"></span><div><h1 id="lgT">مجمع البوتاجاز</h1><p dir="ltr" style="text-align:start">Gas Cooker Complex — HSE</p></div></div>
+    <form id="lgForm" data-form="gate" class="lg-form" novalidate>
+      <label class="lg-l" for="lgAcct">المصنع / الحساب</label>
+      <div class="lg-sel"><select id="lgAcct" name="acct" class="lg-f" required></select></div>
+      <label class="lg-l" for="lgPw">كلمة المرور</label>
+      <div class="lg-pw"><input id="lgPw" name="pw" type="password" class="lg-f" autocomplete="current-password" placeholder="••••••••" required><button type="button" data-act="lgEye" class="lg-eye" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg class="eon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div>
+      <label class="lg-r"><input type="checkbox" name="rem"><span>تذكر اختيار المصنع</span></label>
+      <p class="err hidden" role="alert" aria-live="polite"></p>
+      <button class="lg-go">تسجيل الدخول</button>
+    </form>
+    <div id="sel" hidden><div id="facCards"></div></div><div id="lf" hidden></div>
+    <p id="fbStatus" class="text-xs text-center text-slate-500">Checking Firebase connection…</p>
   </div>
 </main>
 
@@ -989,7 +1092,35 @@ const toast = (m, ok) => { const e = document.createElement("div");
   e.textContent = m; e.setAttribute("role", "status"); document.body.append(e); setTimeout(() => e.remove(), 5000); };
 const FBMSG = { "permission-denied": "الحفظ مرفوض من قواعد Firestore: تأكد إنك داخل بحساب المصنع، وإن ملف firestore.rules المحدّث اتنشر.", unauthenticated: "انتهت الجلسة. سجّل الدخول تاني.", unavailable: "مفيش اتصال بالسيرفر. تأكد من الإنترنت وجرّب تاني.", "deadline-exceeded": "السيرفر اتأخر في الرد. جرّب تاني.", "resource-exhausted": "تعدّيت الحد المسموح من Firebase. جرّب بعد شوية.", "failed-precondition": "العملية مش متاحة دلوقتي. حدّث الصفحة وجرّب تاني.", "invalid-argument": "فيه بيانات غير صالحة في النموذج. راجع الحقول وجرّب تاني." };
 const fbMsg = e => FBMSG[e?.code] || e?.message || String(e);
-const guard = fn => async (...a) => { try { return await fn(...a); } catch (e) { console.error(e); toast(fbMsg(e)); } };
+const GULP = { b: null, on: false, err: null, g: null };   // swallow-animation context: set only while a wrapped delete action runs
+const gRM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const gSeg = s => window.Intl?.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(s)].map(x => x.segment) : [...s];
+const gAr = c => !!c && /[\u0621-\u064A\u066E-\u06D3]/.test(c);
+function gulpGo(b) {                                    // purely visual ghost over the button; the real button + delete logic are untouched
+  try {
+    if (!b?.isConnected || GULP.g) return; const r0 = b.getBoundingClientRect(); if (!r0.width || !r0.height) return;
+    const cs = getComputedStyle(b), ch = gSeg((b.textContent || "").trim().replace(/\s+/g, " ")), g = document.createElement("span"), rm = gRM();
+    g.className = "gulp" + (rm ? " gl-rm" : ""); g.setAttribute("aria-hidden", "true"); g.dir = cs.direction;
+    Object.assign(g.style, { fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, borderRadius: cs.borderRadius });
+    g.innerHTML = `<span class="gl-tx">${ch.map((c, i) => `<span class="gl-c">${(gAr(ch[i - 1]) && gAr(c) ? "\u200D" : "") + esc(c) + (gAr(c) && gAr(ch[i + 1]) ? "\u200D" : "")}</span>`).join("")}</span><svg class="gl-bin" viewBox="0 0 24 24"><g class="gl-lid"><path d="M4 6h16M9 6V4h6v2"/></g><path d="M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>`;
+    document.body.appendChild(g);
+    const t = { g, raf: 0, t0: performance.now(), min: rm ? 450 : 150 + ch.length * 70 + 700 };
+    const place = () => { if (b.isConnected) { const r = b.getBoundingClientRect(), w = Math.min(r.width, innerWidth); Object.assign(g.style, { left: Math.min(Math.max(r.left, 0), innerWidth - w) + "px", top: r.top + "px", width: w + "px", height: r.height + "px" }); } };
+    const loop = () => { place(); t.raf = requestAnimationFrame(loop); }; loop();
+    if (!rm && g.animate) {
+      const bin = g.querySelector(".gl-bin"), lid = g.querySelector(".gl-lid"), bc = bin.getBoundingClientRect(), bx = bc.left + bc.width / 2, by = bc.top + bc.height / 2;
+      lid.animate([{ transform: "rotate(0)" }, { transform: "rotate(-24deg) translateY(-1px)", offset: .12 }, { transform: "rotate(-24deg) translateY(-1px)", offset: .85 }, { transform: "rotate(0)" }], { duration: 150 + ch.length * 70 + 600, fill: "forwards" });
+      g.querySelectorAll(".gl-c").forEach((c, i) => { const k = c.getBoundingClientRect(), dx = bx - (k.left + k.width / 2), dy = by - (k.top + k.height / 2), s = i % 2 ? 1 : -1, d = 150 + i * 70;
+        c.animate([{ transform: "translate(0,0) rotate(0) scale(1)", opacity: 1 }, { transform: `translate(${dx * .55}px,${dy - 7}px) rotate(${s * 18}deg) scale(.85)`, opacity: 1, offset: .5 }, { transform: `translate(${dx}px,${dy}px) rotate(${s * 40}deg) scale(.1)`, opacity: 0 }], { duration: 420, delay: d, easing: "cubic-bezier(.5,0,.8,.4)", fill: "both" });
+        bin.animate([{ transform: "scale(1)" }, { transform: "scale(1.3)" }, { transform: "scale(1)" }], { duration: 170, delay: d + 340 }); });
+    }
+    GULP.g = t; setTimeout(() => t.g.remove(), 6000);    // hard safety net: no orphan ghost can survive
+  } catch (e) { console.error(e); }
+}
+function gulpEnd(ok) {                                  // success: let the swallow finish; failure / cancel: drop it at once (the real button is already in its normal state)
+  const t = GULP.g; if (!t) return; GULP.g = null; const wait = ok ? Math.max(0, t.min - (performance.now() - t.t0)) : 0;
+  setTimeout(() => { cancelAnimationFrame(t.raf); t.g.style.opacity = "0"; setTimeout(() => t.g.remove(), 180); }, wait); }
+const guard = fn => async (...a) => { try { return await fn(...a); } catch (e) { GULP.err = e; console.error(e); toast(fbMsg(e)); } };
 let busyN = 0, slow;                                   // spinner while Firebase confirms a write; success toast only after the server acknowledges
 const run = async (label, done, fn) => {
   busyN++; $("#spinT").textContent = label; $("#spin").classList.remove("hidden");
@@ -1002,7 +1133,7 @@ const run = async (label, done, fn) => {
 };
 let cfmRes;                                            // "Are you sure?" dialog (Cancel is focused by default)
 const confirmBox = (msg, yes = "Delete") => new Promise(r => { cfmRes = r; $("#cfmT").textContent = msg; $("#cfmYes").textContent = yes; $("#cfm").classList.remove("hidden"); $("#cfmNo").focus(); });
-const cfmDone = v => { $("#cfm").classList.add("hidden"); $("#cfmWBox").classList.add("hidden"); $("#cfmYes").disabled = false; cfmRes?.(v); cfmRes = null; };
+const cfmDone = v => { $("#cfm").classList.add("hidden"); $("#cfmWBox").classList.add("hidden"); $("#cfmYes").disabled = false; if (v === true && GULP.b && !GULP.on) { GULP.on = true; gulpGo(GULP.b); } cfmRes?.(v); cfmRes = null; };   // confirmed → start the swallow; cancelled → nothing happens
 const confirmWord = (msg, word, yes = "تأكيد") => new Promise(r => {   // destructive actions: the confirm button stays disabled until the exact word is typed; Cancel / Esc = nothing happens
   cfmRes = r; $("#cfmT").textContent = msg; const yb = $("#cfmYes"), w = $("#cfmW"); yb.textContent = yes; yb.disabled = true; w.value = ""; $("#cfmWL").textContent = `للمتابعة اكتب كلمة التأكيد «${word}» ثم اضغط «${yes}»:`; $("#cfmWBox").classList.remove("hidden");
   w.oninput = () => { yb.disabled = vn(w.value) !== vn(word); }; w.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); if (!yb.disabled) cfmDone(true); } }; $("#cfm").classList.remove("hidden"); w.focus(); });
@@ -1036,7 +1167,7 @@ const previewDoc = (t, h) => { mkPD(t, h); openModal("معاينة قبل الط
 const loginForm = (i = 0) => `<form data-form="login" class="grid gap-3"><select name="fid" class="i">${FACTORIES.map((f, k) => `<option value="${k}" ${k === i ? "selected" : ""}>${esc(f.en)} — ${esc(f.ar)}</option>`).join("")}</select>
   <input name="pw" type="password" placeholder="Factory password" class="i" required autocomplete="current-password">
   <p class="err hidden text-sm text-red-700">Wrong password for this factory.</p><button class="b bp">Sign in</button></form>`;
-const showSel = () => { $("#sel").classList.remove("hidden"); $("#lf").classList.add("hidden"); $("#lf").innerHTML = ""; };
+const showSel = () => { const f = $("#lgForm"); if (!f) return; f.elements.pw.value = ""; f.elements.pw.type = "password"; f.querySelector(".lg-eye")?.setAttribute("aria-pressed", "false"); f.querySelector(".err")?.classList.add("hidden"); };   // sign-out: clear the password field, keep the factory choice
 
 let unsubs = [], prevHigh = null, armedAt = 0;
 function watch() {                                    // (re)subscribe workers + HSE forms of the current factory
@@ -1254,16 +1385,18 @@ const getUi = () => { try { const t = JSON.parse(localStorage.getItem(UI_KEY)); 
   const o = JSON.parse(localStorage.getItem("gcc.theme")); if (o) return mergeUi({ colors: { brand: o.brand, accent: o.accent }, logo: o.logo }); } catch {} return defUi(); };
 S.ui = getUi();
 const paintLogo = () => document.querySelectorAll(".logo").forEach(e => e.innerHTML = `<img src="${esc(S.ui.logo || FRESH)}" alt="Fresh" class="rounded-md" style="height:${+e.dataset.s}px;width:auto">`);
-const THEMES = {   // ac: buttons/stripes (white-text safe) · ad: accent text on light · lt: accent text on dark · D/L: [bg, surface/fill, fill2, border]
-  teal: { n: "تركوازي", ac: "15 118 110", ad: "17 94 89", lt: "94 234 212", dk: "#0b4f55", ac2: "#0e7490", glow: "#10302f", tint: "#dff1ee", D: ["#0b1416", "#112024", "#16292d", "#2f4a50"], L: ["#eef6f5", "#f3f9f8", "#b4cdca"] },
-  blue: { n: "أزرق", ac: "37 99 235", ad: "29 78 216", lt: "147 197 253", dk: "#1e3a8a", ac2: "#0369a1", glow: "#12294f", tint: "#dbe7fb", D: ["#0a1220", "#101b30", "#16243d", "#2c4166"], L: ["#eef3fb", "#f4f7fd", "#b8c8e4"] },
-  purple: { n: "بنفسجي", ac: "109 40 217", ad: "91 33 182", lt: "196 181 253", dk: "#4c1d95", ac2: "#7e22ce", glow: "#2a1458", tint: "#e6dcfa", D: ["#110b1f", "#1a1230", "#231a3f", "#43366b"], L: ["#f3effc", "#f8f5fe", "#cfc3ea"] },
-  magenta: { n: "أرجواني", ac: "162 28 175", ad: "134 25 143", lt: "240 171 252", dk: "#701a75", ac2: "#be185d", glow: "#4a1450", tint: "#f6dcf7", D: ["#1a0b1a", "#261226", "#321a33", "#5c2f5e"], L: ["#fbeffb", "#fdf5fd", "#e4c0e6"] },
-  black: { n: "أسود", ac: "63 63 70", ad: "39 39 42", lt: "228 228 231", dk: "#18181b", ac2: "#3f3f46", glow: "#1f1f23", tint: "#e4e4e7", D: ["#050506", "#111114", "#1b1b1f", "#3a3a40"], L: ["#f4f4f5", "#fafafa", "#c4c4cc"] },
-  emerald: { n: "زمردي", ac: "4 120 87", ad: "6 95 70", lt: "110 231 183", dk: "#064e3b", ac2: "#0f766e", glow: "#0d3a2a", tint: "#d8f0e4", D: ["#07140f", "#0f201a", "#152c24", "#2b4a3e"], L: ["#edf7f2", "#f4fbf8", "#b5d6c6"] },
-  cyan: { n: "سماوي", ac: "14 116 144", ad: "21 94 117", lt: "103 232 249", dk: "#164e63", ac2: "#0369a1", glow: "#0b3a4a", tint: "#d6edf5", D: ["#08141a", "#0e2029", "#14303c", "#29495a"], L: ["#ecf6fa", "#f3fafc", "#b6d4e0"] },
-  amber: { n: "ذهبي / عنبري", ac: "180 83 9", ad: "146 64 14", lt: "252 211 77", dk: "#78350f", ac2: "#a16207", glow: "#4a3010", tint: "#f6e8c4", D: ["#161008", "#21180c", "#2d2110", "#52401f"], L: ["#fbf5e8", "#fdf9f0", "#e2d1a8"] } }, THEME_KEY = "gcc.theme";
-const curTheme = () => { try { const k = localStorage.getItem(THEME_KEY); return THEMES[k] ? k : "teal"; } catch { return "teal"; } };
+const THEMES = {   // ac: buttons/stripes (white-text safe) · ad: accent text on light · lt: accent text on dark · D/L: [bg, surface/fill, fill2, border] — 10 hues ≥25° apart, every token pair verified ≥4.5:1
+  cyan: { n: "سماوي كهربائي", ac: "0 121 173", ad: "0 96 138", lt: "36 189 255", dk: "#064e6d", ac2: "#2164ff", glow: "#0b3141", tint: "#d4edf7", D: ["#081216", "#0f1e24", "#172931", "#2e4a56"], L: ["#ebf5fa", "#f5fafc", "#b9d0da"] },
+  blue: { n: "أزرق ملكي", ac: "61 102 240", ad: "16 63 218", lt: "141 167 251", dk: "#0e37bb", ac2: "#5a3bf5", glow: "#0b1841", tint: "#d4dcf7", D: ["#080c16", "#0f1424", "#171d31", "#2e3856"], L: ["#ebeefa", "#f5f7fc", "#b9c1da"] },
+  violet: { n: "بنفسجي نيون", ac: "146 65 238", ad: "111 19 216", lt: "195 147 251", dk: "#5f10b9", ac2: "#c10edd", glow: "#240b41", tint: "#e4d4f7", D: ["#0f0816", "#190f24", "#231731", "#412e56"], L: ["#f2ebfa", "#f8f5fc", "#c8b9da"] },
+  magenta: { n: "أرجواني قرمزي", ac: "216 21 125", ad: "172 17 100", lt: "249 134 195", dk: "#8b0e51", ac2: "#e1112d", glow: "#410b28", tint: "#f7d4e7", D: ["#160810", "#240f1a", "#311725", "#562e44"], L: ["#faebf3", "#fcf5f9", "#dab9cb"] },
+  red: { n: "أحمر ياقوتي", ac: "223 25 51", ad: "174 19 40", lt: "248 140 154", dk: "#911021", ac2: "#d53313", glow: "#410b13", tint: "#f7d4d8", D: ["#16080a", "#240f12", "#31171a", "#562e34"], L: ["#faebed", "#fcf5f6", "#dab9be"] },
+  orange: { n: "برتقالي محروق", ac: "198 72 8", ad: "157 57 7", lt: "255 146 92", dk: "#802f07", ac2: "#de2205", glow: "#411d0b", tint: "#f7e0d4", D: ["#160d08", "#24160f", "#311f17", "#563c2e"], L: ["#faf0eb", "#fcf7f5", "#dac4b9"] },
+  gold: { n: "ذهبي دافئ", ac: "143 107 0", ad: "117 88 0", lt: "255 194 10", dk: "#5c4605", ac2: "#7d7300", glow: "#41340b", tint: "#f7eed4", D: ["#161308", "#241f0f", "#312a17", "#564c2e"], L: ["#faf6eb", "#fcfbf5", "#dad1b9"] },
+  emerald: { n: "أخضر زمردي", ac: "11 131 51", ad: "9 108 42", lt: "20 245 95", dk: "#075421", ac2: "#088161", glow: "#0b411d", tint: "#d4f7e0", D: ["#08160d", "#0f2416", "#17311f", "#2e563c"], L: ["#ebfaf0", "#f5fcf7", "#b9dac4"] },
+  teal: { n: "تركوازي داكن", ac: "16 127 109", ad: "13 104 89", lt: "27 238 203", dk: "#0a5246", ac2: "#0f7b9b", glow: "#0b4138", tint: "#d4f7f1", D: ["#081614", "#0f2420", "#17312c", "#2e5650"], L: ["#ebfaf7", "#f5fcfb", "#b9dad4"] },
+  slate: { n: "رمادي بارد", ac: "97 115 137", ad: "78 92 110", lt: "156 175 201", dk: "#3e4a58", ac2: "#6b6da1", glow: "#1f252d", tint: "#e0e5eb", D: ["#0d0f11", "#16191d", "#1f2328", "#3a414a"], L: ["#eff2f5", "#f7f8fa", "#c2c8d1"] } }, THEME_ALIAS = { purple: "violet", amber: "gold", black: "slate" }, THEME_KEY = "gcc.theme";
+const curTheme = () => { try { const k0 = localStorage.getItem(THEME_KEY), k = THEME_ALIAS[k0] || k0; return THEMES[k] ? k : "teal"; } catch { return "teal"; } };
 /* ===== automatic contrast & readability enforcement (tokens + runtime DOM scan) ===== */
 const hmRgb = c => Array.isArray(c) ? c : /^#/.test(c) ? (c.length === 4 ? [...c.slice(1)].map(h => parseInt(h + h, 16)) : [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))) : String(c).match(/[\d.]+/g).slice(0, 3).map(Number);
 const hmLum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
@@ -1288,7 +1421,7 @@ function harmonize() {                                // design tokens per theme
   let gA = .55; while (gA > .15 && [ac, ad, dk].some(h => hmCr(W, hmMix(h, lt, .35 * gA)) < 4.5)) gA = +(gA - .05).toFixed(2);   // perspective grid never lowers header text contrast
   const j = c => c.join(" "), x = hmHex;
   let el = $("#hmCss"); if (!el) { el = document.createElement("style"); el.id = "hmCss"; document.body.appendChild(el); }
-  el.textContent = `:root{--g-ac:${j(ac)};--g-ad:${j(ad)};--g-lt:${j(lt)};--t-dk:${x(dk)};--t-ac2:${x(ac2)};--g-tx:${x(ltx)};--g-mu:${x(lmu)};--g-ok:${x(lok)};--g-bad:${x(lbad)};--gA:${gA}}html.dark{--g-tx:${x(dtx)};--g-mu:${x(dmu)};--g-ok:${x(dok)};--g-bad:${x(dbad)};--g-ph:${x(dph)}}#veh{--tx:${x(dtx)};--mu:${x(dmu)}}#veh.vlight{--tx:${x(ltx)};--mu:${x(lmu)}}`;
+  el.textContent = `:root{--g-ac:${j(ac)};--g-ad:${j(ad)};--g-lt:${j(lt)};--t-dk:${x(dk)};--t-ac2:${x(ac2)};--g-tx:${x(ltx)};--g-mu:${x(lmu)};--g-ok:${x(lok)};--g-bad:${x(lbad)};--gA:${gA};--accent-t:rgb(${j(ac)});--accent-2:${x(ac2)};--accent-glow:rgb(${j(ac)} / .4);--accent-contrast:${hmCr(W, ac) >= 4.5 ? "#ffffff" : "#0b0f14"};--accent-ring:rgb(${j(ac)})}html.dark{--accent-glow:rgb(${j(lt)} / .42);--accent-ring:rgb(${j(lt)});--g-tx:${x(dtx)};--g-mu:${x(dmu)};--g-ok:${x(dok)};--g-bad:${x(dbad)};--g-ph:${x(dph)}}#veh{--tx:${x(dtx)};--mu:${x(dmu)}}#veh.vlight{--tx:${x(ltx)};--mu:${x(lmu)}}`;
 }
 const HM_SEL = "h1,h2,h3,h4,h5,label,p,li,td,th,span,small,b,strong,a,button,summary,legend,input,select,textarea";
 let hmRun = 0, hmTimer = 0, hmLast = "";
@@ -1330,7 +1463,7 @@ function applyTheme(id, fade) {
   harmonize(); hmLast = hmSig(); hmSchedule(true);          // calibrate tokens, then re-check every visible text
 }
 const themePicker = (cls = "xc") => `<section class="${cls} grid gap-2" id="thmBox"><h3 class="font-bold">🎨 نمط وألوان التطبيق</h3><p class="text-xs text-slate-500">يُطبَّق على الأزرار والتمييز والخلفيات والشبكة، ويُحفظ على هذا الجهاز.</p><p id="hmInfo" class="text-xs text-slate-500">${hmInfoText()}</p>
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${Object.entries(THEMES).map(([k, t]) => `<button type="button" data-act="theme" data-id="${k}" class="thm b" aria-pressed="${k === curTheme()}"><span class="thm-dot" style="background:linear-gradient(135deg,rgb(${t.ac}) 50%,${t.dk} 50%)"></span><span>${t.n}</span></button>`).join("")}</div></section>`;
+  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${Object.entries(THEMES).map(([k, t]) => `<button type="button" data-act="theme" data-id="${k}" class="thm b" aria-pressed="${k === curTheme()}"><span class="thm-dot" style="background:linear-gradient(135deg,rgb(${t.ac}) 50%,${t.dk} 50%)"></span><span>${t.n}</span></button>`).join("")}</div></section>`;
 const applyUi = () => { const r = document.documentElement.style; for (const k in DEF) r.setProperty("--" + k, `rgb(${rgbSafe(S.ui.colors[k])})`); paintLogo(); applySec(S.ui.sec); };
 const saveUi = async () => { try { localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); } catch {} applyUi(); await setDoc(doc(db, "settings", "system"), { ui: S.ui }, { merge: true }); };
 let unsubSet = null;
@@ -1386,9 +1519,11 @@ const allItems = () => { const o = S.ui.order, all = [...BASE, ...S.custom.filte
   return all.map(x => ({ ...x, ...S.ui.items[x.id] })).sort((a, b) => (o.indexOf(a.id) + 1 || 99) - (o.indexOf(b.id) + 1 || 99)); };
 const facIcon = (f, big) => { const o = S.ui.fac[f.id] || {};
   return `<span class="grid place-items-center shrink-0 ${big ? "w-14 h-14 text-3xl rounded-2xl" : "w-7 h-7 text-base rounded-full"}" style="background:${o.color ? `rgb(${rgbSafe(o.color)})` : big ? "rgba(2,132,199,.14)" : "rgba(100,116,139,.2)"}">${esc(o.icon || FIC[f.id] || "🏭")}</span>`; };
-const renderSel = () => { $("#facCards").innerHTML = FACTORIES.map((f, i) => `<button data-act="pick" data-id="${i}" class="rounded-xl border border-slate-200 bg-white p-3 flex flex-col items-center gap-1 hover:shadow-md hover:-translate-y-0.5 transition">${facIcon(f, 1)}
-  <span class="font-bold text-center leading-tight">${esc(f.en)}</span><span class="text-sm text-slate-500">${esc(f.ar)}</span><span class="text-[11px] text-slate-400" dir="ltr">ID: ${f.id}</span></button>`).join(""); };
-
+const LG_KEY = "gcc.lgFac";                              // remembers the selected FACTORY ID only (never a password, never the developer account)
+const lgRemembered = () => { try { const k = localStorage.getItem(LG_KEY); return FACTORIES.some(f => f.id === k) ? k : ""; } catch { return ""; } };
+const renderSel = () => { const sel = $("#lgAcct"), f = $("#lgForm"); if (!sel) return; const keep = sel.value || lgRemembered();
+  sel.innerHTML = `<option value="" disabled>اختر المصنع أو الحساب</option><optgroup label="المصانع">${FACTORIES.map(x => `<option value="${esc(x.id)}">${esc(fname(x))} · ${esc(x.id)}</option>`).join("")}</optgroup><optgroup label="الصلاحيات"><option value="dev">المطوّر (Developer)</option></optgroup>`;
+  sel.value = keep || ""; if (f) f.elements.rem.checked = !!keep && keep === lgRemembered(); };
 /* ---- Language (EN/AR + RTL) and dark mode ---- */
 const AR = { "Select your factory": "اختر المصنع", "Search name or code": "بحث بالاسم أو الكود", "Notifications": "الإشعارات", "HSE Forms": "نماذج السلامة", "Injury Reports": "تقارير الإصابات", "Export to Excel": "تصدير إلى Excel", "Print": "طباعة", "Log out": "تسجيل الخروج",
   "+ Add worker": "+ إضافة عامل", "All": "الكل", "All departments": "كل الأقسام", "Admin & Engineers": "الإدارة والمهندسين", "Production": "الإنتاج", "Maintenance": "الصيانة", "Warehouses": "المخازن", "Quality": "الجودة", "HSE": "السلامة والصحة المهنية", "Dies (الاسطمبات)": "الاسطمبات",
@@ -1923,7 +2058,7 @@ const ACT = {
   async aiClear() { if (patches.length && await confirmBox("Remove all synced patches on every device?", "Remove")) await savePatches([], "All patches removed."); },
   close: closeModal, cfmYes: () => cfmDone(true), cfmNo: () => cfmDone(false),
   pick(i) { $("#sel").classList.add("hidden"); $("#lf").innerHTML = loginForm(+i) + `<button type="button" data-act="back" class="b">← Back</button>`; $("#lf").classList.remove("hidden"); $("#lf").querySelector("[name=pw]").focus(); },
-  back: showSel,
+  back: showSel,   lgEye(id, b) { const f = b.closest("form"), p = f.elements.pw, on = p.type === "password"; p.type = on ? "text" : "password"; b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", on ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"); p.focus(); },
   logoReset() { S.ui.logo = ""; return saveUi(); },
   async uiReset() { S.ui = defUi(); await saveUi(); renderSel(); renderNav(); ACT.settings(); },
   async mv(v) { const [i, d] = v.split("|").map(Number), ids = allItems().map(x => x.id), j = i + d; if (j < 0 || j >= ids.length) return;
@@ -1969,6 +2104,13 @@ const FORMS = {
   login: guard(async f => { const d = new FormData(f), i = +d.get("fid"), btn = f.querySelector("button:not([type])"), el = f.querySelector(".err"); btn.disabled = true;
     try { await signInWithEmailAndPassword(auth, em(FACTORIES[i].id), d.get("pw")); closeModal(); }   // the auth listener then opens the factory
     catch (e) { el.textContent = authMsg(e); el.classList.remove("hidden"); } finally { btn.disabled = false; } }),
+  gate: guard(async f => { const v = f.elements.acct.value, pw = f.elements.pw.value, btn = f.querySelector("button:not([type])"), el = f.querySelector(".err"), fail = m => { el.textContent = m; el.classList.remove("hidden"); };
+    if (!v) return fail("اختر المصنع أو الحساب أولًا."); if (!pw) return fail("أدخل كلمة المرور.");
+    const i = FACTORIES.findIndex(x => x.id === v); if (v !== "dev" && i < 0) return fail("حساب غير معروف.");
+    try { if (f.elements.rem.checked && i >= 0) localStorage.setItem(LG_KEY, v); else localStorage.removeItem(LG_KEY); } catch {}   // factory id only
+    el.classList.add("hidden"); btn.disabled = true; if (v === "dev") manualDev = true;
+    try { await signInWithEmailAndPassword(auth, v === "dev" ? DEV_EMAIL : em(FACTORIES[i].id), pw); f.elements.pw.value = ""; }   // same <id>@gcc.local mapping; the auth listener opens the factory
+    catch (e) { if (v === "dev") manualDev = false; fail(authMsg(e, v === "dev")); } finally { btn.disabled = false; } }),
   dev: guard(async f => { const el = f.querySelector(".err"); manualDev = true;
     try { await signInWithEmailAndPassword(auth, DEV_EMAIL, f.elements.p.value); } catch (e) { manualDev = false; el.textContent = authMsg(e, true); el.classList.remove("hidden"); } }),
   pw: guard(async f => { const w = pwFor, btn = f.querySelector("button:not([type])"), el = f.querySelector(".err"); btn.disabled = true;
@@ -2317,6 +2459,13 @@ const SNAP = {
   vhist: () => VH && { title: `سجل الفحص — ${vcode(VH.v)}`, sheet: "سجل الفحص", meta: `${VH.v.name || ""} · ${VH.v.plate || ""} · ${VH.v.contractor || ""}`, parts: [{ head: ["الشهر", "النتيجة", "المفتش", "بنود غير مطابقة"], rows: VH.R.map(r => [r.month, r.ok ? "مطابقة" : "غير مطابقة", r.inspector, vBad(r)]) }] } };
 SNAP.laws = () => ({ title: "قوانين العمل والتأمينات والمعادلات", html: LAWS_PRINT(), parts: [] });   // after SNAP exists (was above it → "Cannot access SNAP before initialization" killed the whole script)
 
+const vRM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const vSendBtn = (idle, attrs = "") => `<button ${attrs} class="b bp vsend" data-s="idle" data-idle="${esc(idle)}"><span class="vs-ic" aria-hidden="true"><svg class="vs-p" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg><svg class="vs-c" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="vs-tx" role="status" aria-live="polite">${esc(idle)}</span></button>`;
+const vSend = (() => { const T = new WeakMap(), L = { sending: "جاري الإرسال...", done: "تم الإرسال", error: "تعذر الإرسال — أعد المحاولة" };   // purely visual: never gates the Firestore write
+  const set = (b, s) => { if (!b) return; clearTimeout(T.get(b)); if (s === "idle") clearTimeout(b._ct); b.dataset.s = s; b.disabled = s === "sending"; b.setAttribute("aria-busy", s === "sending"); b.querySelector(".vs-tx").textContent = L[s] || b.dataset.idle; };
+  return { go: b => set(b, "sending"), idle: b => set(b, "idle"), ok: b => { set(b, "done"); if (b) T.set(b, setTimeout(() => set(b, "idle"), 1600)); }, err: b => { set(b, "error"); if (b) T.set(b, setTimeout(() => set(b, "idle"), 3500)); } }; })();
+const vSendT = p => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("لم يتأكد الإرسال بعد. تحقق من الاتصال — قد يصل عند عودته.")), 20000))]);
+document.addEventListener("input", e => { const b = e.target.closest?.("form")?.querySelector(".vsend"); if (b && b.dataset.s !== "idle" && b.dataset.s !== "sending") vSend.idle(b); });   // typing a new message resets to idle at once
 const VACT = {
   veh() { if (!can()) return toast("Sign in to a factory first."); vDrive(vOpen); },
   vehClose,
@@ -2344,8 +2493,10 @@ const VACT = {
     VH = { v, R }; openModal(`سجل الفحص — ${vcode(v)}`, `<div dir="rtl"><div class="flex items-center gap-2 mb-2"><b class="me-auto">${esc(v.name || vcode(v))}</b>${hbV("vhist")}</div>${R.length ? vTbl(["الشهر", "النتيجة", "المفتش", "بنود غير مطابقة"], R.map(r => [r.month, r.ok ? "مطابقة" : "غير مطابقة", r.inspector, vBad(r)])) : "<p>لا توجد فحوصات سابقة</p>"}
       ${(v.driverName || v.driverPhone || v.supName || v.supPhone) ? `<p class="text-sm mt-2">${v.driverName || v.driverPhone ? `🚐 السائق: ${esc(v.driverName)} ${v.driverPhone ? `<a dir="ltr" href="tel:${esc(v.driverPhone)}">${esc(v.driverPhone)}</a>` : ""}` : ""}${v.supName || v.supPhone ? ` · 👤 المشرف: ${esc(v.supName)} ${v.supPhone ? `<a dir="ltr" href="tel:${esc(v.supPhone)}">${esc(v.supPhone)}</a>` : ""}` : ""}</p>` : ""}
       ${V.dev ? "" : V.role === "sup" ? `<button data-act="vVeh" data-id="${v.id}" class="b mt-3">تعديل بيانات المركبة</button>` : `<button data-act="vReq" data-id="${esc(vcode(v))}" class="b mt-3">طلب تعديل بيانات المركبة من المشرف</button>`}</div>`, true); },
-  vReq(code) { openModal("طلب تعديل", `<form data-form="vreq" dir="rtl" class="grid gap-2"><input type="hidden" name="code" value="${esc(code)}"><p>المركبة: <b dir="ltr">${esc(code)}</b></p><textarea name="note" rows="3" class="i" required maxlength="300" placeholder="ما التعديل المطلوب؟ (بدون بيانات شخصية)"></textarea><button class="b bp">إرسال للمشرف</button></form>`); },
-  async vNotify(code) { await run("جارٍ الإرسال…", "تم إبلاغ المشرف ✓", () => addDoc(collection(vdb(), VP + "notifications"), { fid: V.fid, code, type: "unknown_code", done: false, ts: serverTimestamp() })); $("#vOut").innerHTML = ""; },
+  vReq(code) { openModal("طلب تعديل", `<form data-form="vreq" dir="rtl" class="grid gap-2"><input type="hidden" name="code" value="${esc(code)}"><p>المركبة: <b dir="ltr">${esc(code)}</b></p><textarea name="note" rows="3" class="i" required maxlength="300" placeholder="ما التعديل المطلوب؟ (بدون بيانات شخصية)"></textarea>${vSendBtn("إرسال للمشرف")}</form>`); },
+  async vNotify(code, b) { if (b?.dataset.s === "sending") return; vSend.go(b);
+    try { await vSendT(addDoc(collection(vdb(), VP + "notifications"), { fid: V.fid, code, type: "unknown_code", done: false, ts: serverTimestamp() })); } catch (e) { vSend.err(b); throw e; }
+    vSend.ok(b); setTimeout(() => { const o = $("#vOut"); if (o && b?.isConnected) o.innerHTML = ""; }, vRM() ? 500 : 1100); },
   vLookS: () => vLookup("status"), vLookR: () => vLookup("report"), vStartInsp(id) { const v = V.veh.find(x => x.id === id); if (v) { $("#vOut").innerHTML = ""; return vOpenInsp(v); } },
   vAddVeh: code => vOpenInsp(null, code),                // unknown code: the inspector adds the vehicle together with its first inspection
   vRep: id => vReport(id),
@@ -2392,7 +2543,7 @@ async function vLookup(mode) {                          // status check (right) 
   const [ck, ins] = await Promise.allSettled([vchk(), vget("inspectors")]); if (ck.status === "fulfilled") V.chk = ck.value; if (ins.status === "fulfilled") V.ins = ins.value;
   if (!v) { { const fm = vFleetFind(raw); if (fm) { if (mode === "status" && !V.dev && V.role !== "sup") { out.innerHTML = ""; return vOpenInsp(null, fm.code); } return out.innerHTML = vFleetNew(fm, raw); } } let other = "";                              // exists in another factory? (only readable where the rules allow; failures are ignored)
     try { const hits = (await Promise.allSettled(vFacs().filter(x => x.id !== V.fid).map(async x => ({ id: x.id, rows: (await getDocs(collection(vdb(), VP + "factories", x.id, "vehicles"))).docs.map(d => d.data()) })))).filter(r => r.status === "fulfilled" && r.value.rows.some(x => vMatch(x, raw))).map(r => vFacName(r.value.id)); if (hits.length) other = `<p class="vmu text-sm">ملاحظة: الكود مسجّل في مصنع آخر (${esc(hits.join("، "))}) — اختر المصنع الصحيح.</p>`; } catch {}
-    return out.innerHTML = `<div class="${VCARD} grid gap-2"><p class="text-red-500 font-semibold">الكود ${esc(raw)} غير مسجل في ${esc(vFacName(V.fid))}.</p>${other}<div class="flex flex-wrap gap-2"><button data-act="vAddVeh" data-id="${esc(raw)}" class="b bp">+ فحص مركبة جديدة (إضافة)</button><button data-act="vNotify" data-id="${esc(raw)}" class="b">إبلاغ المشرف</button></div></div>`; }
+    return out.innerHTML = `<div class="${VCARD} grid gap-2"><p class="text-red-500 font-semibold">الكود ${esc(raw)} غير مسجل في ${esc(vFacName(V.fid))}.</p>${other}<div class="flex flex-wrap gap-2"><button data-act="vAddVeh" data-id="${esc(raw)}" class="b bp">+ فحص مركبة جديدة (إضافة)</button>${vSendBtn("إبلاغ المشرف", `type="button" data-act="vNotify" data-id="${esc(raw)}"`)}</div></div>`; }
   if (vst(v) !== "on") return out.innerHTML = `<div class="${VCARD} text-amber-500">المركبة ${esc(vcode(v))} موجودة لكنها ${VS[vst(v)]}.</div>`;
   const snap = await vInspOf(v), ml = vMonLabel(V.month, true), cd = esc(vcode(v)), fm0 = vFleetFind(vcode(v)) || vFleetFind(raw), fl = (fm0 ? `<p class="vmu text-xs">${vFleetLine(fm0)}</p>` : "") + `<button data-act="vHist" data-id="${v.id}" class="b justify-self-center">🗂 سجل الفحوصات (كل الشهور والسنوات)</button>`;
   if (mode === "status" && !snap && !V.dev && V.role !== "sup") { out.innerHTML = ""; return vOpenInsp(v); }   // registered, not yet inspected this month → open the real inspection form right away
@@ -2444,7 +2595,9 @@ const VFORMS = {
     const d = { code, linked, name: e.name.value.trim(), plate: vPlateFmt(e.plate.value), contractor: e.contractor.value, type: e.type.value.trim(), route: e.route.value.trim(), notes: e.notes.value.trim(), driverName: e.driverName.value.trim().slice(0, 60), driverPhone: vPhone(e.driverPhone.value, "رقم هاتف السائق"), supName: e.supName.value.trim().slice(0, 60), supPhone: vPhone(e.supPhone.value, "رقم هاتف مشرف السيارة") };
     btn.disabled = true; try { await run("جارٍ الحفظ…", "تم الحفظ ✓", () => updateDoc(vdoc("vehicles", id), { ...d, ...(V.dev ? { active: e.active.checked, hidden: e.hidden.checked } : {}), updatedAt: serverTimestamp() })); } catch (er) { btn.disabled = false; throw er; }
     vinv("vehicles"); closeModal(); vShow("dveh"); }),
-  vreq: guard(async f => { await run("جارٍ الإرسال…", "تم إرسال الطلب للمشرف ✓", () => addDoc(collection(vdb(), VP + "notifications"), { fid: V.fid, code: f.elements.code.value, note: f.elements.note.value.trim().slice(0, 300), type: "change_request", done: false, ts: serverTimestamp() })); closeModal(); }),
+  vreq: guard(async f => { const b = f.querySelector(".vsend"); if (b?.dataset.s === "sending") return; const note = f.elements.note.value.trim().slice(0, 300); vSend.go(b);
+    try { await vSendT(addDoc(collection(vdb(), VP + "notifications"), { fid: V.fid, code: f.elements.code.value, note, type: "change_request", done: false, ts: serverTimestamp() })); } catch (e) { vSend.err(b); throw e; }   // write starts immediately; errors → red state + toast
+    f.elements.note.value = ""; vSend.ok(b); if (b) b._ct = setTimeout(closeModal, vRM() ? 500 : 1100); else closeModal(); }),
   vcon: guard(async f => { const name = f.elements.name.value.trim(); if (V.con.some(c => vn(c.name) === vn(name))) throw new Error("المقاول موجود بالفعل");
     await run("جارٍ الحفظ…", "تمت الإضافة ✓", () => addDoc(vcol("contractors"), { name, active: true })); vinv("contractors"); vShow("dcon"); }),
   vins: guard(async f => { const name = f.elements.name.value.trim(); if (V.ins.some(c => vn(c.name) === vn(name))) throw new Error("المفتش موجود بالفعل");
@@ -2551,6 +2704,11 @@ const VACT2 = {
     if (v && vst(v) !== "on") return toast(`المركبة ${vcode(v)} ${VS[vst(v)]}.`); const o = $("#vOut"); if (o) o.innerHTML = ""; return vOpenInsp(v || null, f.code); }
 };
 for (const k in VACT2) ACT[k] = guard(VACT2[k]);
+for (const k of ["hdel", "regDel", "del", "vDel", "vFDel", "vAnnDel", "vNoteDel", "vNoteClear", "aiClear"]) {   // every delete trigger that goes through a confirmation dialog
+  const f = ACT[k]; if (!f) continue;
+  ACT[k] = async (id, b, ...r) => { GULP.b = b instanceof Element ? b : null; GULP.on = false; GULP.err = null;
+    try { return await f(id, b, ...r); } finally { const ok = GULP.on && !GULP.err; GULP.b = null; GULP.on = false; gulpEnd(ok); } };   // original action (confirm · RBAC · Firestore delete) runs unchanged
+}
 Object.assign(FORMS, {
   vfleetadd: guard(async f => { if (V.dev || V.role === "sup") throw new Error("إضافة المركبات من المفتشين فقط."); const btn = f.querySelector("button:not([type])"), pr = [...f.querySelectorAll("[data-fr]")].map(e => [e, vFRead(e)]).filter(([, r]) => Object.values(r).some(Boolean)), rows = pr.map(x => x[1]), els = pr.map(x => x[0]); if (!rows.length) return vFErr(f, ["أضف مركبة واحدة على الأقل (خط السير + كود وردية واحد على الأقل)."]);
     await vFleetLoad(true); if (V.fleetErr) throw new Error("تعذّر الوصول لقاعدة العربيات. انشر قواعد Firestore لمجموعة fleet ثم أعد المحاولة."); if (!(await vFVerify(f, els, rows))) return; btn.disabled = true; const ids = [];
@@ -2563,6 +2721,36 @@ Object.assign(FORMS, {
 });
 SNAP.vfleet = () => ({ title: "قاعدة بيانات العربيات", sheet: "العربيات", meta: `المصنع: ${vFacName(V.fid)}`, parts: [{ head: ["خط السير", "كود الوردية النهارية", "كود الوردية الليلية", "اللوحة", "المقاول", "نوع السيارة"], rows: vFleetList().filter(vFleetOn).map(f => [f.route, f.dayCode || "—", f.nightCode || "—", f.plate || "—", f.contractor || "—", f.type || "—"]) }] });
 document.addEventListener("input", e => { const t = e.target, f = t.closest?.("[data-form=vsave]"); if (f && t.name === "code") vFleetFill(f); if (t.id === "vFQ") { V.fq = t.value; vFleetPaint(); } if (t.dataset?.k === "plateL") t.value = vSpace(t.value); t.closest?.(".vfr")?.classList.remove("bad", "warnrow"); });
+
+/* ===== initSlidingTabs: unified sliding-pill active indicator =====
+   initSlidingTabs(container, activeSelector) → adds .sliding-nav + one <i.sp> pill that glides to the active item whenever the active item changes
+   (class / aria-pressed / aria-current), the nav is re-rendered (innerHTML), a collapsed section expands (size change), or the window resizes.
+   Declarative use: <nav data-slide="button.on">. No libraries, no inline styles beyond transform/width/height. */
+const SL_ALL = new Set(), SL_MAP = new WeakMap();
+function initSlidingTabs(cont, sel) {
+  if (!cont) return null; if (SL_MAP.has(cont)) return SL_MAP.get(cont);
+  const pill = document.createElement("i"); pill.className = "sp"; pill.setAttribute("aria-hidden", "true"); let raf = 0, placed = false;
+  const pos = el => { let x = 0, y = 0, n = el; while (n && n !== cont) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }   // layout offsets: unaffected by scale/bob animations, identical in LTR/RTL
+    if (n === cont) return [x, y]; const a = el.getBoundingClientRect(), b = cont.getBoundingClientRect(); return [a.left - b.left - cont.clientLeft, a.top - b.top - cont.clientTop]; };
+  const sync = () => { raf = 0;
+    if (!pill.isConnected) { cont.append(pill); void pill.offsetWidth; }                    // re-render removed it: re-attach at its OLD pose so the glide continues
+    const act = [...cont.querySelectorAll(sel)].pop();                                       // deepest/last active item (production sub-section wins over its parent)
+    if (!act || !act.offsetWidth || !cont.offsetWidth) { pill.classList.add("off"); placed = false; return; }
+    const [x, y] = pos(act), first = !placed; if (first) pill.classList.add("nt");
+    pill.style.width = act.offsetWidth + "px"; pill.style.height = act.offsetHeight + "px"; pill.style.transform = `translate3d(${x}px,${y}px,0)`; pill.classList.remove("off");
+    if (first) { void pill.offsetWidth; pill.classList.remove("nt"); placed = true; } };
+  const q = () => { raf ||= requestAnimationFrame(sync); };
+  cont.classList.add("sliding-nav");
+  new MutationObserver(ms => { if (ms.some(m => m.target !== pill && !(m.type === "childList" && [...m.addedNodes, ...m.removedNodes].every(n => n === pill)))) q(); })
+    .observe(cont, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-pressed", "aria-current", "aria-expanded", "hidden"] });
+  if (window.ResizeObserver) new ResizeObserver(q).observe(cont);
+  SL_ALL.add(q); SL_MAP.set(cont, q); q(); return q; }
+const SL_SEL = [["#facNav", "button.bp"], ["#deptNav", "button.bg-sky-100"], ["#hfBar", ".hfp.on"], ["#vTabs", ".vni.on"], [".lwt", "button[aria-pressed=true]"]];
+const slideScan = () => { SL_SEL.forEach(([s, a]) => document.querySelectorAll(s).forEach(el => initSlidingTabs(el, a))); document.querySelectorAll("[data-slide]").forEach(el => initSlidingTabs(el, el.dataset.slide)); };
+slideScan();
+new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches?.(".lwt,[data-slide]") || n.querySelector?.(".lwt,[data-slide]"))))) slideScan(); }).observe(document.body, { childList: true, subtree: true });
+addEventListener("resize", () => SL_ALL.forEach(f => f())); addEventListener("orientationchange", () => SL_ALL.forEach(f => f())); document.fonts?.ready.then(() => SL_ALL.forEach(f => f()));
+window.initSlidingTabs = initSlidingTabs;
 
 const upAuto = (btn, y) => { let t; return () => { btn.classList.toggle("hidden", y() < 300); btn.classList.add("show"); clearTimeout(t); t = setTimeout(() => btn.classList.remove("show"), 1800); }; };
 window.addEventListener("scroll", upAuto($("#upBtn"), () => scrollY), { passive: true });
